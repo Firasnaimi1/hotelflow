@@ -1,0 +1,24 @@
+@model PagedResult<object>
+@{
+    IQueryCollection query = ViewData["Query"] as IQueryCollection ?? Context.Request.Query;
+    string Link(int page)
+    {
+        IEnumerable<string> parts = query.Where(item => item.Key != "page")
+            .SelectMany(item => item.Value.Select(value => Uri.EscapeDataString(item.Key) + "=" + Uri.EscapeDataString(value ?? string.Empty)));
+        return "?" + string.Join("&", parts.Append("page=" + page));
+    }
+}
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Pagination">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : string.Empty)">
+                <a class="page-link" href="@Link(Math.Max(1, Model.Page - 1))">Précédent</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Page @Model.Page sur @Model.TotalPages</span></li>
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : string.Empty)">
+                <a class="page-link" href="@Link(Math.Min(Model.TotalPages, Model.Page + 1))">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+}

@@ -1,0 +1,12 @@
+@{
+    string search = ViewData["Search"] as string ?? string.Empty;
+    string action = ViewData["Action"] as string ?? "Index";
+}
+<form class="hf-toolbar" method="get" asp-action="@action">
+    <input type="search" name="search" value="@search" class="form-control" placeholder="Rechercher…" />
+    @if (ViewData["Filters"] is Microsoft.AspNetCore.Html.IHtmlContent filters)
+    {
+        @filters
+    }
+    <button type="submit" class="btn btn-primary">Rechercher…</button>
+</form>
