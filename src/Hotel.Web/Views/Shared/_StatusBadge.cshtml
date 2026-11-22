@@ -1,0 +1,5 @@
+@model string
+@{
+    string tone = ViewData["Tone"] as string ?? "info";
+}
+<span class="hf-badge hf-badge-@tone">@Model</span>

@@ -1,0 +1,85 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vmAuth="clr-namespace:Hotel.Admin.ViewModels.Auth"
+                    xmlns:vmUsers="clr-namespace:Hotel.Admin.ViewModels.Users"
+                    xmlns:vmImportExport="clr-namespace:Hotel.Admin.ViewModels.ImportExport"
+                    xmlns:vmCustomers="clr-namespace:Hotel.Admin.ViewModels.Customers"
+                    xmlns:vmRoomTypes="clr-namespace:Hotel.Admin.ViewModels.RoomTypes"
+                    xmlns:vmRooms="clr-namespace:Hotel.Admin.ViewModels.Rooms"
+                    xmlns:vmAvailability="clr-namespace:Hotel.Admin.ViewModels.Availability"
+                    xmlns:vmReservations="clr-namespace:Hotel.Admin.ViewModels.Reservations"
+                    xmlns:vmPayments="clr-namespace:Hotel.Admin.ViewModels.Payments"
+                    xmlns:vmAlerts="clr-namespace:Hotel.Admin.ViewModels.Alerts"
+                    xmlns:vmDashboard="clr-namespace:Hotel.Admin.ViewModels.Dashboard"
+                    xmlns:viewsAuth="clr-namespace:Hotel.Admin.Views.Auth"
+                    xmlns:viewsUsers="clr-namespace:Hotel.Admin.Views.Users"
+                    xmlns:viewsImportExport="clr-namespace:Hotel.Admin.Views.ImportExport"
+                    xmlns:viewsCustomers="clr-namespace:Hotel.Admin.Views.Customers"
+                    xmlns:viewsRoomTypes="clr-namespace:Hotel.Admin.Views.RoomTypes"
+                    xmlns:viewsRooms="clr-namespace:Hotel.Admin.Views.Rooms"
+                    xmlns:viewsAvailability="clr-namespace:Hotel.Admin.Views.Availability"
+                    xmlns:viewsReservations="clr-namespace:Hotel.Admin.Views.Reservations"
+                    xmlns:viewsPayments="clr-namespace:Hotel.Admin.Views.Payments"
+                    xmlns:viewsAlerts="clr-namespace:Hotel.Admin.Views.Alerts"
+                    xmlns:viewsDashboard="clr-namespace:Hotel.Admin.Views.Dashboard">
+    <DataTemplate DataType="{x:Type vmAuth:LoginViewModel}">
+        <viewsAuth:LoginWindow />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmUsers:UsersViewModel}">
+        <viewsUsers:UsersView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmUsers:UserEditViewModel}">
+        <viewsUsers:UserEditDialog />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmImportExport:ImportExportViewModel}">
+        <viewsImportExport:ImportExportView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmCustomers:CustomersViewModel}">
+        <viewsCustomers:CustomersView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmCustomers:CustomerEditViewModel}">
+        <viewsCustomers:CustomerEditDialog />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmCustomers:CustomerDetailsViewModel}">
+        <viewsCustomers:CustomerDetailsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmRoomTypes:RoomTypesViewModel}">
+        <viewsRoomTypes:RoomTypesView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmRoomTypes:RoomTypeEditViewModel}">
+        <viewsRoomTypes:RoomTypeEditDialog />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmRoomTypes:RoomTypeImagesViewModel}">
+        <viewsRoomTypes:RoomTypeImagesView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmRooms:RoomsViewModel}">
+        <viewsRooms:RoomsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmRooms:RoomEditViewModel}">
+        <viewsRooms:RoomEditDialog />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmAvailability:AvailabilityViewModel}">
+        <viewsAvailability:AvailabilityView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmReservations:ReservationsViewModel}">
+        <viewsReservations:ReservationsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmReservations:ReservationEditViewModel}">
+        <viewsReservations:ReservationEditDialog />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmReservations:ReservationDetailsViewModel}">
+        <viewsReservations:ReservationDetailsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmPayments:PaymentsViewModel}">
+        <viewsPayments:PaymentsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmPayments:PaymentEditViewModel}">
+        <viewsPayments:PaymentEditDialog />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmAlerts:AlertsViewModel}">
+        <viewsAlerts:AlertsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vmDashboard:DashboardViewModel}">
+        <viewsDashboard:DashboardView />
+    </DataTemplate>
+</ResourceDictionary>
