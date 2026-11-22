@@ -1,0 +1,8 @@
+<UserControl x:Class="Hotel.Admin.Controls.StatusBadge"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border x:Name="BadgeBorder" CornerRadius="999" Padding="12,4" HorizontalAlignment="Left"
+            Background="{StaticResource BrushInfo}">
+        <TextBlock x:Name="BadgeText" Text="Statut" Foreground="White" FontSize="{StaticResource FontSizeSmall}" />
+    </Border>
+</UserControl>
