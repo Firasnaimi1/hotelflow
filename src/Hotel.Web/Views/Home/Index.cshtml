@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "Accueil";
+}
+
+<div class="hf-hero">
+    <h1 class="hf-page-title">Accueil</h1>
+    <p>Découvrez nos chambres et réservez votre séjour en quelques étapes.</p>
+    <a class="btn btn-light" asp-controller="Rooms" asp-action="Index">Voir les chambres</a>
+</div>
+
+<div class="hf-card">
+    <h2 class="hf-section-title">Rechercher</h2>
+    <form asp-controller="Rooms" asp-action="Index" method="get" class="hf-toolbar">
+        <div>
+            <label class="hf-field-label" for="homeCheckIn">Arrivée</label>
+            <input class="form-control" type="date" id="homeCheckIn" name="checkIn" />
+        </div>
+        <div>
+            <label class="hf-field-label" for="homeCheckOut">Départ</label>
+            <input class="form-control" type="date" id="homeCheckOut" name="checkOut" />
+        </div>
+        <button class="btn btn-primary" type="submit">Rechercher</button>
+    </form>
+</div>

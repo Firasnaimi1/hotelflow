@@ -1,0 +1,37 @@
+@using Hotel.Web.ViewModels.Rooms
+@model RoomDetailsViewModel
+@{
+    ViewData["Title"] = "Chambre";
+    string? checkIn = Context.Request.Query["checkIn"].FirstOrDefault();
+    string? checkOut = Context.Request.Query["checkOut"].FirstOrDefault();
+}
+
+@if (Model.RoomId == 0)
+{
+    <div class="hf-card">Chambre introuvable</div>
+}
+else
+{
+    <h1 class="hf-page-title">@Model.RoomNumber</h1>
+
+    <div class="hf-card">
+        <h2 class="hf-section-title">@Model.RoomTypeName</h2>
+        <p class="mb-1"><span class="hf-field-label">Capacité</span> @Model.Capacity</p>
+        <p class="mb-1"><span class="hf-field-label">Prix par nuit</span> @Model.PricePerNight.ToString("N2", new CultureInfo("fr-FR")) MAD</p>
+        <p class="mb-3">@Model.Description</p>
+        <p class="mb-1"><span class="hf-field-label">Arrivée</span> @checkIn</p>
+        <p class="mb-3"><span class="hf-field-label">Départ</span> @checkOut</p>
+        <a class="btn btn-primary" asp-controller="Booking" asp-action="Create" asp-route-roomId="@Model.RoomId" asp-route-checkIn="@checkIn" asp-route-checkOut="@checkOut">Réserver</a>
+    </div>
+
+    <div class="row g-3">
+        @foreach (RoomTypeImage image in Model.Images)
+        {
+            <div class="col-12 col-md-6">
+                <div class="hf-card">
+                    <img class="img-fluid rounded" src="/Rooms/Image/@image.Id" alt="@Model.RoomNumber" />
+                </div>
+            </div>
+        }
+    </div>
+}
