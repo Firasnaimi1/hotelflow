@@ -29,15 +29,15 @@
                         Margin="8,0,0,0" Command="{Binding SearchCommand}" />
                 <ComboBox x:Name="RoleFilterComboBox" Width="160" Margin="16,0,0,0"
                           Style="{StaticResource ComboBoxDefault}" SelectedValuePath="Tag"
-                          SelectedValue="{Binding RoleFilter, Mode=TwoWay}">
-                    <ComboBoxItem Content="Tous" Tag="All" IsSelected="True" />
+                          SelectedValue="{Binding RoleFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                    <ComboBoxItem Content="Tous" Tag="All" />
                     <ComboBoxItem Content="Administrateur" Tag="Admin" />
                     <ComboBoxItem Content="Employé" Tag="Employee" />
                 </ComboBox>
                 <ComboBox x:Name="SortComboBox" Width="140" Margin="8,0,0,0"
                           Style="{StaticResource ComboBoxDefault}" SelectedValuePath="Tag"
-                          SelectedValue="{Binding SortBy, Mode=TwoWay}">
-                    <ComboBoxItem Content="Identifiant" Tag="Id" IsSelected="True" />
+                          SelectedValue="{Binding SortBy, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                    <ComboBoxItem Content="Identifiant" Tag="Id" />
                     <ComboBoxItem Content="E-mail" Tag="Email" />
                     <ComboBoxItem Content="Rôle" Tag="Role" />
                 </ComboBox>
