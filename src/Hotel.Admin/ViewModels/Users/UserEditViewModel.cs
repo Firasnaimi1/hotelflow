@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
+using Hotel.Admin.Infrastructure;
 using Hotel.Core.Abstractions;
 using Hotel.Core.Entities;
 using Hotel.Core.Enums;
@@ -9,7 +10,7 @@ using Hotel.Core.Exceptions;
 
 namespace Hotel.Admin.ViewModels.Users;
 
-public sealed class UserEditViewModel : Hotel.Admin.Infrastructure.ViewModelBase
+public sealed class UserEditViewModel : ViewModelBase
 {
     private readonly IUserService _userService;
     private int _id;
