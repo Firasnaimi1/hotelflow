@@ -9,7 +9,15 @@ public partial class LoginWindow : Window
     {
         InitializeComponent();
         DataContext = viewModel;
-        viewModel.CloseAction = close => DialogResult = close;
+        viewModel.CloseAction = close =>
+        {
+            if (close)
+            {
+                Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            }
+
+            DialogResult = close;
+        };
         PasswordBox.PasswordChanged += (_, _) => viewModel.Password = PasswordBox.Password;
     }
 }
