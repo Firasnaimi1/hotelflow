@@ -89,12 +89,26 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" Margin="4,0">
-                                <Button Content="Modifier" Height="28" Padding="8,0" Margin="0,0,4,0"
+                                <Button Height="28" Padding="8,0" Margin="0,0,4,0"
                                         Style="{StaticResource ButtonSecondary}"
-                                        Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
-                                <Button Content="Supprimer" Height="28" Padding="8,0"
+                                        Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}">
+                                    <Button.Content>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70F;" />
+                                            <TextBlock Text="Modifier" Margin="8,0,0,0" />
+                                        </StackPanel>
+                                    </Button.Content>
+                                </Button>
+                                <Button Height="28" Padding="8,0"
                                         Style="{StaticResource ButtonDanger}"
-                                        Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
+                                        Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}">
+                                    <Button.Content>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74D;" />
+                                            <TextBlock Text="Supprimer" Margin="8,0,0,0" />
+                                        </StackPanel>
+                                    </Button.Content>
+                                </Button>
                             </StackPanel>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
