@@ -98,7 +98,14 @@ public sealed class UsersViewModel : ViewModelBase
     public string RoleFilter
     {
         get => _roleFilter;
-        set => SetProperty(ref _roleFilter, value);
+        set
+        {
+            if (SetProperty(ref _roleFilter, value))
+            {
+                CurrentPage = 1;
+                _ = LoadAsync();
+            }
+        }
     }
 
     public bool IsBusy

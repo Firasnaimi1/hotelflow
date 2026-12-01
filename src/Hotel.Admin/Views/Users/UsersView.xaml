@@ -29,15 +29,15 @@
                         Margin="8,0,0,0" Command="{Binding SearchCommand}" />
                 <ComboBox x:Name="RoleFilterComboBox" Width="160" Margin="16,0,0,0"
                           Style="{StaticResource ComboBoxDefault}" SelectedValuePath="Tag"
-                          SelectedValue="{Binding RoleFilter, Mode=TwoWay}">
-                    <ComboBoxItem Content="Tous" Tag="All" IsSelected="True" />
+                          SelectedValue="{Binding RoleFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                    <ComboBoxItem Content="Tous" Tag="All" />
                     <ComboBoxItem Content="Administrateur" Tag="Admin" />
                     <ComboBoxItem Content="Employé" Tag="Employee" />
                 </ComboBox>
                 <ComboBox x:Name="SortComboBox" Width="140" Margin="8,0,0,0"
                           Style="{StaticResource ComboBoxDefault}" SelectedValuePath="Tag"
-                          SelectedValue="{Binding SortBy, Mode=TwoWay}">
-                    <ComboBoxItem Content="Identifiant" Tag="Id" IsSelected="True" />
+                          SelectedValue="{Binding SortBy, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                    <ComboBoxItem Content="Identifiant" Tag="Id" />
                     <ComboBoxItem Content="E-mail" Tag="Email" />
                     <ComboBoxItem Content="Rôle" Tag="Role" />
                 </ComboBox>
@@ -89,12 +89,26 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" Margin="4,0">
-                                <Button Content="Modifier" Height="28" Padding="8,0" Margin="0,0,4,0"
+                                <Button Height="28" Padding="8,0" Margin="0,0,4,0"
                                         Style="{StaticResource ButtonSecondary}"
-                                        Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
-                                <Button Content="Supprimer" Height="28" Padding="8,0"
+                                        Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}">
+                                    <Button.Content>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70F;" />
+                                            <TextBlock Text="Modifier" Margin="8,0,0,0" />
+                                        </StackPanel>
+                                    </Button.Content>
+                                </Button>
+                                <Button Height="28" Padding="8,0"
                                         Style="{StaticResource ButtonDanger}"
-                                        Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
+                                        Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}">
+                                    <Button.Content>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74D;" />
+                                            <TextBlock Text="Supprimer" Margin="8,0,0,0" />
+                                        </StackPanel>
+                                    </Button.Content>
+                                </Button>
                             </StackPanel>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
