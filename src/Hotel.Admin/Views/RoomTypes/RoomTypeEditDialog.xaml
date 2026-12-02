@@ -1,6 +1,61 @@
 <Window x:Class="Hotel.Admin.Views.RoomTypes.RoomTypeEditDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Type de chambre">
-    <Grid />
+        Title="Type de chambre" Width="480" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Background="{StaticResource BrushBackground}">
+    <Window.Resources>
+        <SolidColorBrush x:Key="BrushPrimaryTitle" Color="{StaticResource ColorPrimary}" />
+    </Window.Resources>
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal">
+            <Border Width="4" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"
+                    Background="{StaticResource BrushPrimary}" />
+            <TextBlock Text="Type de chambre" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" Text="Libellé *" Style="{StaticResource FormLabel}"
+                   Foreground="{StaticResource BrushPrimaryTitle}" />
+        <TextBox x:Name="NameTextBox" Grid.Row="2" Style="{StaticResource TextBoxDefault}"
+                 Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="3" Text="Description" Style="{StaticResource FormLabel}" />
+        <TextBox x:Name="DescriptionTextBox" Grid.Row="4" Style="{StaticResource TextBoxDefault}"
+                 Height="80" AcceptsReturn="True" TextWrapping="Wrap"
+                 Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="5" Text="Prix par nuit *" Style="{StaticResource FormLabel}" />
+        <TextBox x:Name="PricePerNightTextBox" Grid.Row="6" Style="{StaticResource TextBoxDefault}"
+                 Text="{Binding PricePerNight, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="7" Text="Capacité *" Style="{StaticResource FormLabel}" />
+        <TextBox x:Name="CapacityTextBox" Grid.Row="8" Style="{StaticResource TextBoxDefault}"
+                 Text="{Binding Capacity, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock x:Name="ErrorTextBlock" Grid.Row="9" Text="{Binding ErrorMessage}"
+                   Style="{StaticResource ErrorText}" />
+
+        <StackPanel Grid.Row="10" Margin="0,24,0,0" HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom" Orientation="Horizontal">
+            <Button x:Name="SaveButton" Content="Enregistrer" Style="{StaticResource ButtonPrimary}"
+                    Command="{Binding SaveCommand}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}}" />
+            <Button x:Name="CancelButton" Content="Annuler" Style="{StaticResource ButtonSecondary}"
+                    Margin="8,0,0,0" Command="{Binding CancelCommand}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}}" />
+        </StackPanel>
+    </Grid>
 </Window>
