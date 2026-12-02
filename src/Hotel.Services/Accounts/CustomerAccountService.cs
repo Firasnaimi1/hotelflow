@@ -1,31 +1,122 @@
 using Hotel.Core.Abstractions;
-using Hotel.Core.Common;
+using Hotel.Core.Entities;
+using Hotel.Core.Exceptions;
 using Hotel.Core.Models.Accounts;
-using Hotel.Core.Models.Alerts;
-using Hotel.Core.Models.Auth;
-using Hotel.Core.Models.Customers;
-using Hotel.Core.Models.Dashboard;
-using Hotel.Core.Models.Email;
-using Hotel.Core.Models.ImportExport;
-using Hotel.Core.Models.Payments;
-using Hotel.Core.Models.Reservations;
-using Hotel.Core.Models.Rooms;
-using Hotel.Core.Models.Settings;
-using Hotel.Core.Models.Users;
+using Hotel.Data;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Hotel.Services.Accounts;
 
 public class CustomerAccountService : ICustomerAccountService
 {
-    public CustomerAccountService()
+    private readonly UserManager<IdentityUser> _userManager;
+    private readonly AppDbContext _db;
+    private readonly ILogger<CustomerAccountService> _logger;
+
+    public CustomerAccountService(UserManager<IdentityUser> userManager, AppDbContext db, ILogger<CustomerAccountService> logger)
     {
+        _userManager = userManager;
+        _db = db;
+        _logger = logger;
     }
 
-    public Task<RegisterResult> RegisterAsync(RegisterRequest request, CancellationToken ct = default) => throw new NotImplementedException();
+    public async Task<RegisterResult> RegisterAsync(RegisterRequest request, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
 
-    public Task<CustomerProfile?> GetProfileAsync(string identityUserId, CancellationToken ct = default) => throw new NotImplementedException();
+        string email = request.Email?.Trim() ?? string.Empty;
+        IdentityUser? existing = await _userManager.FindByEmailAsync(email);
+        if (existing is not null)
+        {
+            throw new EmailAlreadyUsedException();
+        }
 
-    public Task UpdateProfileAsync(string identityUserId, UpdateProfileRequest request, CancellationToken ct = default) => throw new NotImplementedException();
+        IdentityUser identityUser = new()
+        {
+            UserName = email,
+            Email = email
+        };
 
-    public Task<int?> GetCustomerIdAsync(string identityUserId, CancellationToken ct = default) => throw new NotImplementedException();
+        IdentityResult identityResult = await _userManager.CreateAsync(identityUser, request.Password);
+        if (!identityResult.Succeeded)
+        {
+            throw new EmailAlreadyUsedException();
+        }
+
+        Customer customer = new()
+        {
+            FirstName = request.FirstName?.Trim() ?? string.Empty,
+            LastName = request.LastName?.Trim() ?? string.Empty,
+            Email = email,
+            Phone = string.IsNullOrWhiteSpace(request.Phone) ? string.Empty : request.Phone.Trim(),
+            IdentityUserId = identityUser.Id,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _db.Customers.Add(customer);
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+        catch
+        {
+            await _userManager.DeleteAsync(identityUser);
+            throw;
+        }
+
+        return new RegisterResult
+        {
+            Succeeded = true,
+            CustomerId = customer.Id
+        };
+    }
+
+    public async Task<CustomerProfile?> GetProfileAsync(string identityUserId, CancellationToken ct = default)
+    {
+        Customer? customer = await _db.Customers
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.IdentityUserId == identityUserId, ct);
+        if (customer is null)
+        {
+            return null;
+        }
+
+        return new CustomerProfile
+        {
+            CustomerId = customer.Id,
+            FirstName = customer.FirstName,
+            LastName = customer.LastName,
+            Email = customer.Email,
+            Phone = customer.Phone,
+            Address = customer.Address
+        };
+    }
+
+    public async Task UpdateProfileAsync(string identityUserId, UpdateProfileRequest request, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        Customer? customer = await _db.Customers.FirstOrDefaultAsync(c => c.IdentityUserId == identityUserId, ct);
+        if (customer is null)
+        {
+            throw new InvalidOperationException("Customer not found.");
+        }
+
+        customer.FirstName = request.FirstName?.Trim() ?? string.Empty;
+        customer.LastName = request.LastName?.Trim() ?? string.Empty;
+        customer.Phone = request.Phone?.Trim() ?? string.Empty;
+        customer.Address = request.Address?.Trim() ?? string.Empty;
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task<int?> GetCustomerIdAsync(string identityUserId, CancellationToken ct = default)
+    {
+        return await _db.Customers
+            .AsNoTracking()
+            .Where(c => c.IdentityUserId == identityUserId)
+            .Select(c => (int?)c.Id)
+            .FirstOrDefaultAsync(ct);
+    }
 }
