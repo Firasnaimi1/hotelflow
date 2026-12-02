@@ -245,12 +245,13 @@ public sealed class RoomTypesViewModel : ViewModelBase
         }
 
         var viewModel = App.Services.GetRequiredService<RoomTypeImagesViewModel>();
+        viewModel.RoomTypeId = SelectedItem.Id;
         var view = new RoomTypeImagesView { DataContext = viewModel };
         var window = new Window
         {
             Title = "Images du type de chambre",
-            Width = 720,
-            Height = 560,
+            Width = 920,
+            Height = 620,
             Owner = Application.Current.MainWindow,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Content = view
