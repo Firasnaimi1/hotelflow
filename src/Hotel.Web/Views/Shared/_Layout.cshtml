@@ -1,56 +1,152 @@
+@inject Microsoft.Extensions.Options.IOptions<Hotel.Core.Models.Settings.HotelOptions> HotelSettings
+@{
+    Hotel.Core.Models.Settings.HotelOptions hotel = HotelSettings.Value;
+    string currentController = ViewContext.RouteData.Values["controller"] as string ?? "Home";
+    string Active(string name) => string.Equals(currentController, name, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - HotelFlow</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.css" />
-    <link rel="stylesheet" href="~/css/site.css" />
+    <title>@ViewData["Title"] - @hotel.Name</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body class="hf-body">
+    <a class="hf-skip" href="#hfContent">Aller au contenu</a>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark hf-nav">
-            <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">HotelFlow</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#hfNav">
+        <div class="hf-topbar">
+            <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    @if (!string.IsNullOrWhiteSpace(hotel.Phone))
+                    {
+                        <span class="hf-topbar-item"><i class="bi bi-telephone-fill"></i> @hotel.Phone</span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(hotel.Email))
+                    {
+                        <span class="hf-topbar-item d-none d-sm-inline"><i class="bi bi-envelope-fill"></i> @hotel.Email</span>
+                    }
+                </div>
+                <span class="hf-topbar-note">Réservez votre séjour d'exception</span>
+            </div>
+        </div>
+        <nav class="navbar navbar-expand-lg navbar-dark hf-nav sticky-top">
+            <div class="container-xxl">
+                <a class="navbar-brand hf-brand" asp-controller="Home" asp-action="Index">
+                    <span class="hf-brand-mark"><i class="bi bi-building"></i></span>
+                    <span class="hf-brand-text">
+                        <strong>@hotel.Name</strong>
+                        <small>Hôtel &amp; Résidences</small>
+                    </span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#hfNav"
+                        aria-controls="hfNav" aria-expanded="false" aria-label="Ouvrir la navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="hfNav">
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Accueil</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Rooms" asp-action="Index">Chambres</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="MyReservations" asp-action="Index">Mes réservations</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Profile" asp-action="Index">Mon profil</a></li>
+                    <ul class="navbar-nav mx-auto hf-nav-links">
+                        <li class="nav-item">
+                            <a class="nav-link @Active("Home")" asp-controller="Home" asp-action="Index">Accueil</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Active("Rooms")" asp-controller="Rooms" asp-action="Index">Chambres</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Active("MyReservations")" asp-controller="MyReservations" asp-action="Index">Mes réservations</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Active("Profile")" asp-controller="Profile" asp-action="Index">Mon profil</a>
+                        </li>
                     </ul>
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav align-items-lg-center gap-lg-2 hf-nav-actions">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item"><span class="nav-link">@User.Identity.Name</span></li>
+                            <li class="nav-item">
+                                <span class="hf-user-chip"><i class="bi bi-person-circle"></i> @User.Identity.Name</span>
+                            </li>
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post">
-                                    <button type="submit" class="nav-link btn btn-link">Déconnexion</button>
+                                    <button type="submit" class="btn btn-hf-ghost"><i class="bi bi-box-arrow-right"></i> Déconnexion</button>
                                 </form>
                             </li>
                         }
                         else
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Connexion</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Register">Inscription</a></li>
+                            <li class="nav-item">
+                                <a class="btn btn-hf-ghost" asp-controller="Account" asp-action="Login">Connexion</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-hf-gold" asp-controller="Account" asp-action="Register">Inscription</a>
+                            </li>
                         }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <main class="container hf-main">
+    <main id="hfContent" class="container-xxl hf-main">
         @RenderBody()
     </main>
     <footer class="hf-footer">
-        <div class="container">HotelFlow</div>
+        <div class="container-xxl">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <a class="hf-footer-brand" asp-controller="Home" asp-action="Index">
+                        <span class="hf-brand-mark"><i class="bi bi-building"></i></span>
+                        <span>@hotel.Name</span>
+                    </a>
+                    <p class="hf-footer-text">
+                        Une adresse d'exception où l'élégance rencontre le confort, au cœur de la ville.
+                    </p>
+                    <div class="hf-social">
+                        <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h2 class="hf-footer-title">Navigation</h2>
+                    <ul class="hf-footer-links">
+                        <li><a asp-controller="Home" asp-action="Index">Accueil</a></li>
+                        <li><a asp-controller="Rooms" asp-action="Index">Chambres</a></li>
+                        <li><a asp-controller="MyReservations" asp-action="Index">Mes réservations</a></li>
+                        <li><a asp-controller="Profile" asp-action="Index">Mon profil</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h2 class="hf-footer-title">Contact</h2>
+                    <ul class="hf-footer-links">
+                        @if (!string.IsNullOrWhiteSpace(hotel.Address))
+                        {
+                            <li><i class="bi bi-geo-alt"></i> @hotel.Address</li>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(hotel.Phone))
+                        {
+                            <li><i class="bi bi-telephone"></i> @hotel.Phone</li>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(hotel.Email))
+                        {
+                            <li><i class="bi bi-envelope"></i> @hotel.Email</li>
+                        }
+                    </ul>
+                </div>
+                <div class="col-lg-3">
+                    <h2 class="hf-footer-title">Besoin d'aide ?</h2>
+                    <p class="hf-footer-text">Notre équipe vous accompagne pour composer le séjour parfait.</p>
+                    <a class="btn btn-hf-gold" asp-controller="Rooms" asp-action="Index">Découvrir les chambres</a>
+                </div>
+            </div>
+            <div class="hf-footer-bottom">
+                <span>© @DateTime.Now.Year @hotel.Name. Tous droits réservés.</span>
+                <span>Conçu avec soin pour une expérience mémorable.</span>
+            </div>
+        </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

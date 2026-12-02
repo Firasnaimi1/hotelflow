@@ -2,58 +2,105 @@
 @model RoomSearchViewModel
 @{
     ViewData["Title"] = "Chambres";
+    string checkInValue = Model.CheckIn?.ToString("yyyy-MM-dd") ?? string.Empty;
+    string checkOutValue = Model.CheckOut?.ToString("yyyy-MM-dd") ?? string.Empty;
 }
 
-<h1 class="hf-page-title">Chambres</h1>
+<section class="hf-page-hero">
+    <span class="hf-eyebrow">Séjours</span>
+    <h1 class="hf-display hf-display-sm">Chambres & suites</h1>
+    <p>Choisissez vos dates et laissez-nous vous guider vers l'espace qui vous ressemble.</p>
+</section>
 
-<div class="hf-card">
-    <form asp-controller="Rooms" asp-action="Index" method="get" class="hf-toolbar">
+<section class="hf-booking-card">
+    <div class="hf-booking-card-head">
+        <span class="hf-eyebrow">Disponibilités</span>
+        <h2 class="hf-booking-title">Affiner votre recherche</h2>
+    </div>
+    <form asp-controller="Rooms" asp-action="Index" method="get" class="hf-booking-form">
         <div>
             <label class="hf-field-label" for="checkIn">Arrivée</label>
-            <input class="form-control" type="date" id="checkIn" name="checkIn" value="@(Model.CheckIn?.ToString("yyyy-MM-dd"))" />
+            <input class="form-control" type="date" id="checkIn" name="checkIn" value="@checkInValue" />
         </div>
         <div>
             <label class="hf-field-label" for="checkOut">Départ</label>
-            <input class="form-control" type="date" id="checkOut" name="checkOut" value="@(Model.CheckOut?.ToString("yyyy-MM-dd"))" />
+            <input class="form-control" type="date" id="checkOut" name="checkOut" value="@checkOutValue" />
         </div>
         <div>
             <label class="hf-field-label" for="roomTypeId">Type de chambre</label>
             <select class="form-select" id="roomTypeId" name="roomTypeId">
-                <option value="">Type de chambre</option>
+                <option value="">Tous les types</option>
                 @foreach (RoomType roomType in Model.RoomTypes)
                 {
                     <option value="@roomType.Id" selected="@(Model.RoomTypeId == roomType.Id)">@roomType.Label</option>
                 }
             </select>
         </div>
-        <button class="btn btn-primary" type="submit">Rechercher</button>
+        <button class="btn btn-primary btn-lg" type="submit">Rechercher</button>
     </form>
+</section>
+
+<div class="hf-results-head">
+    <span class="hf-results-count">@Model.Rooms.Count chambre(s) disponible(s)</span>
+    @if (Model.CheckIn is not null || Model.CheckOut is not null)
+    {
+        <span class="hf-results-dates">
+            <i class="bi bi-calendar3"></i>
+            @(Model.CheckIn?.ToString("dd/MM/yyyy") ?? "—") → @(Model.CheckOut?.ToString("dd/MM/yyyy") ?? "—")
+        </span>
+    }
 </div>
 
 @if (Model.Rooms.Count == 0)
 {
-    <div class="hf-card">Aucun résultat.</div>
+    <div class="hf-empty">
+        <span class="hf-empty-icon"><i class="bi bi-door-closed"></i></span>
+        <h2 class="hf-section-title">Aucune chambre disponible</h2>
+        <p class="hf-muted">Essayez d'autres dates ou élargissez votre recherche.</p>
+        <a class="btn btn-outline-secondary" asp-controller="Rooms" asp-action="Index">Réinitialiser</a>
+    </div>
 }
 else
 {
-    <div class="row g-3">
+    <div class="row g-4">
         @foreach (RoomCardViewModel room in Model.Rooms)
         {
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="hf-card h-100">
-                    @if (!string.IsNullOrEmpty(room.ImageUrl))
-                    {
-                        <img class="img-fluid rounded" src="@room.ImageUrl" alt="@room.RoomNumber" />
-                    }
-                    <h2 class="hf-section-title">@room.RoomNumber</h2>
-                    <p class="mb-1"><span class="hf-field-label">Type de chambre</span> @room.RoomTypeName</p>
-                    <p class="mb-1"><span class="hf-field-label">Capacité</span> @room.Capacity</p>
-                    <p class="mb-3"><span class="hf-field-label">Prix par nuit</span> @room.PricePerNight.ToString("N2", new CultureInfo("fr-FR")) MAD</p>
-                    <div class="hf-toolbar">
-                        <a class="btn btn-outline-secondary" asp-controller="Rooms" asp-action="Details" asp-route-id="@room.RoomId" asp-route-checkIn="@(Model.CheckIn?.ToString("yyyy-MM-dd"))" asp-route-checkOut="@(Model.CheckOut?.ToString("yyyy-MM-dd"))">@room.RoomNumber</a>
-                        <a class="btn btn-primary" asp-controller="Booking" asp-action="Create" asp-route-roomId="@room.RoomId" asp-route-checkIn="@(Model.CheckIn?.ToString("yyyy-MM-dd"))" asp-route-checkOut="@(Model.CheckOut?.ToString("yyyy-MM-dd"))">Réserver</a>
+            <div class="col-12 col-md-6 col-xl-4">
+                <article class="hf-room-card">
+                    <div class="hf-room-media">
+                        @if (!string.IsNullOrEmpty(room.ImageUrl))
+                        {
+                            <img src="@room.ImageUrl" alt="Chambre @room.RoomNumber" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="hf-room-placeholder"><i class="bi bi-door-open"></i></span>
+                        }
+                        <span class="hf-badge hf-badge-success">Disponible</span>
                     </div>
-                </div>
+                    <div class="hf-room-body">
+                        <span class="hf-room-type">@room.RoomTypeName</span>
+                        <h2 class="hf-room-title">Chambre @room.RoomNumber</h2>
+                        <div class="hf-room-meta">
+                            <span><i class="bi bi-people"></i> @room.Capacity personne(s)</span>
+                            <span><i class="bi bi-stars"></i> Vue & confort</span>
+                        </div>
+                        <div class="hf-room-price">
+                            <div>
+                                <strong>@room.PricePerNight.ToString("N0", new CultureInfo("fr-FR")) MAD</strong>
+                                <span> / nuit</span>
+                            </div>
+                        </div>
+                        <div class="hf-room-actions">
+                            <a class="btn btn-outline-secondary" asp-controller="Rooms" asp-action="Details"
+                               asp-route-id="@room.RoomId" asp-route-checkIn="@checkInValue"
+                               asp-route-checkOut="@checkOutValue">Détails</a>
+                            <a class="btn btn-primary" asp-controller="Booking" asp-action="Create"
+                               asp-route-roomId="@room.RoomId" asp-route-checkIn="@checkInValue"
+                               asp-route-checkOut="@checkOutValue">Réserver</a>
+                        </div>
+                    </div>
+                </article>
             </div>
         }
     </div>
