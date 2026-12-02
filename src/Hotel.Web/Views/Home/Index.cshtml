@@ -1,16 +1,36 @@
+@inject Microsoft.Extensions.Options.IOptions<Hotel.Core.Models.Settings.HotelOptions> HotelSettings
 @{
     ViewData["Title"] = "Accueil";
+    Hotel.Core.Models.Settings.HotelOptions hotel = HotelSettings.Value;
+    string location = string.IsNullOrWhiteSpace(hotel.Address) ? "Casablanca" : hotel.Address;
 }
 
-<div class="hf-hero">
-    <h1 class="hf-page-title">Accueil</h1>
-    <p>Découvrez nos chambres et réservez votre séjour en quelques étapes.</p>
-    <a class="btn btn-light" asp-controller="Rooms" asp-action="Index">Voir les chambres</a>
-</div>
+<section class="hf-hero hf-hero-lg">
+    <div class="hf-hero-content">
+        <span class="hf-eyebrow">@hotel.Name · @location</span>
+        <h1 class="hf-display">L'art de séjourner,<br /><em>réinventé.</em></h1>
+        <p>
+            Une adresse d'exception où l'élégance architecturale, le service attentionné et les saveurs
+            signature composent un séjour inoubliable.
+        </p>
+        <div class="hf-hero-actions">
+            <a class="btn btn-hf-gold btn-lg" asp-controller="Rooms" asp-action="Index">Réserver un séjour</a>
+            <a class="btn btn-hf-outline-light btn-lg" asp-controller="Rooms" asp-action="Index">Découvrir les chambres</a>
+        </div>
+        <div class="hf-hero-stats">
+            <div><strong>24/7</strong><span>Conciergerie</span></div>
+            <div><strong>+40</strong><span>Chambres & suites</span></div>
+            <div><strong>4.9/5</strong><span>Expérience client</span></div>
+        </div>
+    </div>
+</section>
 
-<div class="hf-card">
-    <h2 class="hf-section-title">Rechercher</h2>
-    <form asp-controller="Rooms" asp-action="Index" method="get" class="hf-toolbar">
+<section class="hf-booking-card">
+    <div class="hf-booking-card-head">
+        <span class="hf-eyebrow">Votre séjour</span>
+        <h2 class="hf-booking-title">Vérifier les disponibilités</h2>
+    </div>
+    <form asp-controller="Rooms" asp-action="Index" method="get" class="hf-booking-form">
         <div>
             <label class="hf-field-label" for="homeCheckIn">Arrivée</label>
             <input class="form-control" type="date" id="homeCheckIn" name="checkIn" />
@@ -19,6 +39,75 @@
             <label class="hf-field-label" for="homeCheckOut">Départ</label>
             <input class="form-control" type="date" id="homeCheckOut" name="checkOut" />
         </div>
-        <button class="btn btn-primary" type="submit">Rechercher</button>
+        <div>
+            <label class="hf-field-label" for="homeGuests">Voyageurs</label>
+            <select class="form-select" id="homeGuests">
+                <option>1 adulte</option>
+                <option selected>2 adultes</option>
+                <option>2 adultes, 1 enfant</option>
+                <option>2 adultes, 2 enfants</option>
+            </select>
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit">Rechercher</button>
     </form>
-</div>
+</section>
+
+<section class="hf-section">
+    <div class="hf-section-head">
+        <div>
+            <span class="hf-eyebrow">Expériences signature</span>
+            <h2>Un art de recevoir</h2>
+            <p>Chaque détail est pensé pour transformer votre passage en un souvenir durable.</p>
+        </div>
+    </div>
+    <div class="hf-experience-grid">
+        <article class="hf-experience">
+            <span class="hf-experience-icon"><i class="bi bi-concierge-bell"></i></span>
+            <h3>Conciergerie dédiée</h3>
+            <p>Un interlocuteur attentif, disponible à toute heure pour orchestrer votre séjour sur mesure.</p>
+        </article>
+        <article class="hf-experience">
+            <span class="hf-experience-icon"><i class="bi bi-cup-hot"></i></span>
+            <h3>Table signature</h3>
+            <p>Une cuisine raffinée, des produits de saison et une carte des vins sélectionnée avec passion.</p>
+        </article>
+        <article class="hf-experience">
+            <span class="hf-experience-icon"><i class="bi bi-flower1"></i></span>
+            <h3>Bien-être & sérénité</h3>
+            <p>Des espaces de repos feutrés, des soins sur mesure et une parenthèse hors du temps.</p>
+        </article>
+    </div>
+</section>
+
+<section class="hf-section">
+    <div class="hf-split">
+        <div class="hf-split-media">
+            <span class="hf-split-monogram">HF</span>
+        </div>
+        <div class="hf-split-body">
+            <span class="hf-eyebrow">Chambres & suites</span>
+            <h2>Des refuges pensés dans le moindre détail</h2>
+            <p>
+                Lumière naturelle, matières nobles et literie d'exception : chaque chambre raconte une
+                histoire de confort absolu.
+            </p>
+            <ul class="hf-list-check">
+                <li><i class="bi bi-check-circle-fill"></i> Literie premium et linge de maison soigné</li>
+                <li><i class="bi bi-check-circle-fill"></i> Vues dégagées et espaces généreux</li>
+                <li><i class="bi bi-check-circle-fill"></i> Services personnalisés à la demande</li>
+            </ul>
+            <div class="hf-hero-actions">
+                <a class="btn btn-hf-gold" asp-controller="Rooms" asp-action="Index">Explorer les chambres</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="hf-cta-band">
+    <div>
+        <span class="hf-eyebrow">Réservation directe</span>
+        <h2>Prêt à vivre l'expérience @hotel.Name ?</h2>
+        <p>Réservez en quelques instants et laissez-nous composer le séjour qui vous ressemble.</p>
+    </div>
+    <a class="btn btn-lg" asp-controller="Rooms" asp-action="Index">Réserver maintenant</a>
+</section>

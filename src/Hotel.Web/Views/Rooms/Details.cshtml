@@ -4,34 +4,83 @@
     ViewData["Title"] = "Chambre";
     string? checkIn = Context.Request.Query["checkIn"].FirstOrDefault();
     string? checkOut = Context.Request.Query["checkOut"].FirstOrDefault();
+    string? mainImageId = Model.Images.Count > 0 ? Model.Images[0].Id.ToString() : null;
 }
 
 @if (Model.RoomId == 0)
 {
-    <div class="hf-card">Chambre introuvable</div>
+    <div class="hf-empty">
+        <span class="hf-empty-icon"><i class="bi bi-door-closed"></i></span>
+        <h2 class="hf-section-title">Chambre introuvable</h2>
+        <a class="btn btn-primary" asp-controller="Rooms" asp-action="Index">Retour aux chambres</a>
+    </div>
 }
 else
 {
-    <h1 class="hf-page-title">@Model.RoomNumber</h1>
+    <a class="hf-back-link" asp-controller="Rooms" asp-action="Index">
+        <i class="bi bi-arrow-left"></i> Toutes les chambres
+    </a>
 
-    <div class="hf-card">
-        <h2 class="hf-section-title">@Model.RoomTypeName</h2>
-        <p class="mb-1"><span class="hf-field-label">Capacité</span> @Model.Capacity</p>
-        <p class="mb-1"><span class="hf-field-label">Prix par nuit</span> @Model.PricePerNight.ToString("N2", new CultureInfo("fr-FR")) MAD</p>
-        <p class="mb-3">@Model.Description</p>
-        <p class="mb-1"><span class="hf-field-label">Arrivée</span> @checkIn</p>
-        <p class="mb-3"><span class="hf-field-label">Départ</span> @checkOut</p>
-        <a class="btn btn-primary" asp-controller="Booking" asp-action="Create" asp-route-roomId="@Model.RoomId" asp-route-checkIn="@checkIn" asp-route-checkOut="@checkOut">Réserver</a>
-    </div>
+    <div class="hf-detail-grid">
+        <div>
+            <div class="hf-gallery-main">
+                @if (mainImageId is not null)
+                {
+                    <img src="/Rooms/Image/@mainImageId" alt="@Model.RoomTypeName" />
+                }
+                else
+                {
+                    <span class="hf-room-placeholder"><i class="bi bi-door-open"></i></span>
+                }
+            </div>
+            @if (Model.Images.Count > 1)
+            {
+                <div class="hf-gallery-thumbs">
+                    @foreach (RoomTypeImage image in Model.Images)
+                    {
+                        <a href="/Rooms/Image/@image.Id" target="_blank" rel="noopener">
+                            <img src="/Rooms/Image/@image.Id" alt="@Model.RoomTypeName" loading="lazy" />
+                        </a>
+                    }
+                </div>
+            }
 
-    <div class="row g-3">
-        @foreach (RoomTypeImage image in Model.Images)
-        {
-            <div class="col-12 col-md-6">
-                <div class="hf-card">
-                    <img class="img-fluid rounded" src="/Rooms/Image/@image.Id" alt="@Model.RoomNumber" />
+            <div class="hf-card hf-detail-description">
+                <span class="hf-eyebrow">La chambre</span>
+                <h2 class="hf-section-title">@Model.RoomTypeName</h2>
+                <p class="hf-muted">@Model.Description</p>
+            </div>
+        </div>
+
+        <aside class="hf-detail-panel">
+            <span class="hf-room-type">Chambre @Model.RoomNumber</span>
+            <h1 class="hf-section-title">@Model.RoomTypeName</h1>
+            <div class="hf-detail-price">
+                @Model.PricePerNight.ToString("N0", new CultureInfo("fr-FR")) MAD
+                <span>/ nuit</span>
+            </div>
+
+            <div class="hf-detail-dates">
+                <div>
+                    <small>Arrivée</small>
+                    <strong>@(string.IsNullOrWhiteSpace(checkIn) ? "—" : checkIn)</strong>
+                </div>
+                <div>
+                    <small>Départ</small>
+                    <strong>@(string.IsNullOrWhiteSpace(checkOut) ? "—" : checkOut)</strong>
                 </div>
             </div>
-        }
+
+            <ul class="hf-detail-facts">
+                <li><i class="bi bi-people"></i> Jusqu'à @Model.Capacity personne(s)</li>
+                <li><i class="bi bi-layers"></i> Étage @Model.Floor</li>
+                <li><i class="bi bi-patch-check"></i> Annulation flexible</li>
+            </ul>
+
+            <a class="btn btn-primary btn-lg w-100" asp-controller="Booking" asp-action="Create"
+               asp-route-roomId="@Model.RoomId" asp-route-checkIn="@checkIn"
+               asp-route-checkOut="@checkOut">Réserver cette chambre</a>
+            <p class="hf-detail-note">Aucun paiement immédiat · Confirmation par e-mail</p>
+        </aside>
     </div>
 }
