@@ -101,6 +101,109 @@ public sealed class CustomerAccountServiceTests
         Assert.True(string.IsNullOrWhiteSpace(customer.Phone));
     }
 
+    [Fact]
+    public async Task GetProfileAsync_ExistingEmail_ReturnsProfile()
+    {
+        using AppDbContext db = TestDbFactory.Create();
+        UserManager<IdentityUser> userManager = CreateUserManager(db);
+        CustomerAccountService service = new(userManager, db, NullLogger<CustomerAccountService>.Instance);
+        IdentityUser identityUser = await CreateIdentityUserAsync(userManager, "client@example.com");
+        db.Customers.Add(new Customer
+        {
+            FirstName = "Jean",
+            LastName = "Dupont",
+            Email = "client@example.com",
+            Phone = "0600000000",
+            IdentityUserId = identityUser.Id,
+            CreatedAt = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+
+        CustomerProfile? profile = await service.GetProfileAsync(identityUser.Id);
+
+        Assert.NotNull(profile);
+        Assert.Equal("client@example.com", profile.Email);
+        Assert.Equal("Jean", profile.FirstName);
+        Assert.Equal("Dupont", profile.LastName);
+        Assert.Equal("0600000000", profile.Phone);
+    }
+
+    [Fact]
+    public async Task GetProfileAsync_UnknownEmail_ThrowsInvalidOperationException()
+    {
+        using AppDbContext db = TestDbFactory.Create();
+        UserManager<IdentityUser> userManager = CreateUserManager(db);
+        CustomerAccountService service = new(userManager, db, NullLogger<CustomerAccountService>.Instance);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetProfileAsync("unknown-id"));
+    }
+
+    [Fact]
+    public async Task UpdateProfileAsync_ValidRequest_UpdatesCustomer()
+    {
+        using AppDbContext db = TestDbFactory.Create();
+        UserManager<IdentityUser> userManager = CreateUserManager(db);
+        CustomerAccountService service = new(userManager, db, NullLogger<CustomerAccountService>.Instance);
+        IdentityUser identityUser = await CreateIdentityUserAsync(userManager, "client@example.com");
+        db.Customers.Add(new Customer
+        {
+            FirstName = "Jean",
+            LastName = "Dupont",
+            Email = "client@example.com",
+            Phone = "0600000000",
+            IdentityUserId = identityUser.Id,
+            CreatedAt = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+
+        UpdateProfileRequest request = new()
+        {
+            FirstName = "Marie",
+            LastName = "Martin",
+            Phone = "0700000000",
+            Address = "1 rue Test"
+        };
+
+        await service.UpdateProfileAsync(identityUser.Id, request);
+
+        Customer updated = await db.Customers.SingleAsync(c => c.IdentityUserId == identityUser.Id);
+        Assert.Equal("Marie", updated.FirstName);
+        Assert.Equal("Martin", updated.LastName);
+        Assert.Equal("0700000000", updated.Phone);
+    }
+
+    [Fact]
+    public async Task GetCustomerIdAsync_ExistingEmail_ReturnsId()
+    {
+        using AppDbContext db = TestDbFactory.Create();
+        UserManager<IdentityUser> userManager = CreateUserManager(db);
+        CustomerAccountService service = new(userManager, db, NullLogger<CustomerAccountService>.Instance);
+        IdentityUser identityUser = await CreateIdentityUserAsync(userManager, "client@example.com");
+        Customer customer = new()
+        {
+            FirstName = "Jean",
+            LastName = "Dupont",
+            Email = "client@example.com",
+            Phone = "0600000000",
+            IdentityUserId = identityUser.Id,
+            CreatedAt = DateTime.UtcNow
+        };
+        db.Customers.Add(customer);
+        await db.SaveChangesAsync();
+
+        int? customerId = await service.GetCustomerIdAsync(identityUser.Id);
+
+        Assert.Equal(customer.Id, customerId);
+    }
+
+    private static async Task<IdentityUser> CreateIdentityUserAsync(UserManager<IdentityUser> userManager, string email)
+    {
+        IdentityUser identityUser = new() { UserName = email, Email = email };
+        IdentityResult result = await userManager.CreateAsync(identityUser, "Secret123!");
+        Assert.True(result.Succeeded);
+        return identityUser;
+    }
+
     private static UserManager<IdentityUser> CreateUserManager(AppDbContext db)
     {
         UserStore<IdentityUser> store = new(db);

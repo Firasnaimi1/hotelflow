@@ -80,7 +80,7 @@ public class CustomerAccountService : ICustomerAccountService
             .FirstOrDefaultAsync(c => c.IdentityUserId == identityUserId, ct);
         if (customer is null)
         {
-            return null;
+            throw new InvalidOperationException("Customer not found.");
         }
 
         return new CustomerProfile
@@ -113,10 +113,16 @@ public class CustomerAccountService : ICustomerAccountService
 
     public async Task<int?> GetCustomerIdAsync(string identityUserId, CancellationToken ct = default)
     {
-        return await _db.Customers
+        int? customerId = await _db.Customers
             .AsNoTracking()
             .Where(c => c.IdentityUserId == identityUserId)
             .Select(c => (int?)c.Id)
             .FirstOrDefaultAsync(ct);
+        if (customerId is null)
+        {
+            throw new InvalidOperationException("Customer not found.");
+        }
+
+        return customerId;
     }
 }
