@@ -1,3 +1,137 @@
+﻿using Hotel.Core.Entities;
+using Hotel.Core.Exceptions;
+using Hotel.Core.Models.Accounts;
+using Hotel.Data;
+using Hotel.Services.Accounts;
+using Hotel.Tests.Support;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+
 namespace Hotel.Tests.Accounts;
 
-public sealed class CustomerAccountServiceTests { }
+public sealed class CustomerAccountServiceTests
+{
+    [Fact]
+    public async Task RegisterAsync_NewEmail_CreatesUserAndCustomer()
+    {
+        using AppDbContext db = TestDbFactory.Create();
+        UserManager<IdentityUser> userManager = CreateUserManager(db);
+        CustomerAccountService service = new(userManager, db, NullLogger<CustomerAccountService>.Instance);
+        RegisterRequest request = new()
+        {
+            Email = "client@example.com",
+            Password = "Secret123!",
+            FirstName = "Jean",
+            LastName = "Dupont",
+            Phone = "0600000000"
+        };
+
+        RegisterResult result = await service.RegisterAsync(request);
+
+        Assert.True(result.Succeeded);
+        IdentityUser? identityUser = await userManager.FindByEmailAsync(request.Email);
+        Assert.NotNull(identityUser);
+        Customer? customer = await db.Customers.FirstOrDefaultAsync(c => c.IdentityUserId == identityUser.Id);
+        Assert.NotNull(customer);
+        Assert.Equal(request.Email, customer.Email);
+        Assert.Equal(request.FirstName, customer.FirstName);
+        Assert.Equal(request.LastName, customer.LastName);
+    }
+
+    [Fact]
+    public async Task RegisterAsync_ExistingEmail_ThrowsEmailAlreadyUsedException()
+    {
+        using AppDbContext db = TestDbFactory.Create();
+        UserManager<IdentityUser> userManager = CreateUserManager(db);
+        IdentityUser existing = new() { UserName = "client@example.com", Email = "client@example.com" };
+        IdentityResult createResult = await userManager.CreateAsync(existing, "Secret123!");
+        Assert.True(createResult.Succeeded);
+        CustomerAccountService service = new(userManager, db, NullLogger<CustomerAccountService>.Instance);
+        RegisterRequest request = new()
+        {
+            Email = "client@example.com",
+            Password = "Secret123!",
+            FirstName = "Jean",
+            LastName = "Dupont",
+            Phone = "0600000000"
+        };
+
+        await Assert.ThrowsAsync<EmailAlreadyUsedException>(() => service.RegisterAsync(request));
+    }
+
+    [Fact]
+    public async Task RegisterAsync_IdentityFailure_ThrowsEmailAlreadyUsedException()
+    {
+        using AppDbContext db = TestDbFactory.Create();
+        UserManager<IdentityUser> userManager = CreateUserManager(db);
+        CustomerAccountService service = new(userManager, db, NullLogger<CustomerAccountService>.Instance);
+        RegisterRequest request = new()
+        {
+            Email = "client@example.com",
+            Password = "weak",
+            FirstName = "Jean",
+            LastName = "Dupont",
+            Phone = "0600000000"
+        };
+
+        await Assert.ThrowsAsync<EmailAlreadyUsedException>(() => service.RegisterAsync(request));
+    }
+
+    [Fact]
+    public async Task RegisterAsync_EmptyPhone_PersistsNullPhone()
+    {
+        using AppDbContext db = TestDbFactory.Create();
+        UserManager<IdentityUser> userManager = CreateUserManager(db);
+        CustomerAccountService service = new(userManager, db, NullLogger<CustomerAccountService>.Instance);
+        RegisterRequest request = new()
+        {
+            Email = "client@example.com",
+            Password = "Secret123!",
+            FirstName = "Jean",
+            LastName = "Dupont",
+            Phone = string.Empty
+        };
+
+        await service.RegisterAsync(request);
+
+        Customer customer = await db.Customers.SingleAsync(c => c.Email == request.Email);
+        Assert.True(string.IsNullOrWhiteSpace(customer.Phone));
+    }
+
+    private static UserManager<IdentityUser> CreateUserManager(AppDbContext db)
+    {
+        UserStore<IdentityUser> store = new(db);
+        IOptions<IdentityOptions> options = Options.Create(new IdentityOptions
+        {
+            Password =
+            {
+                RequireDigit = true,
+                RequiredLength = 6,
+                RequireLowercase = false,
+                RequireUppercase = false,
+                RequireNonAlphanumeric = false
+            },
+            User =
+            {
+                RequireUniqueEmail = true
+            }
+        });
+
+        UserManager<IdentityUser> userManager = new(
+            store,
+            options,
+            new PasswordHasher<IdentityUser>(),
+            Array.Empty<IUserValidator<IdentityUser>>(),
+            [new PasswordValidator<IdentityUser>()],
+            new UpperInvariantLookupNormalizer(),
+            new IdentityErrorDescriber(),
+            null!,
+            NullLogger<UserManager<IdentityUser>>.Instance);
+
+        userManager.UserValidators.Add(new UserValidator<IdentityUser>());
+        return userManager;
+    }
+}

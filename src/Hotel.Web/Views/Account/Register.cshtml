@@ -1,0 +1,47 @@
+﻿@using Hotel.Web.ViewModels.Account
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Inscription";
+}
+
+<section class="hf-page-header">
+    <span class="hf-eyebrow">Espace client</span>
+    <h1>Inscription</h1>
+</section>
+
+<section class="hf-card p-4">
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger">@Model.ErrorMessage</div>
+    }
+    <form asp-action="Register" method="post">
+        @Html.AntiForgeryToken()
+        <div class="mb-3">
+            <label class="form-label" for="FirstName">Prénom</label>
+            <input asp-for="FirstName" class="form-control" id="FirstName" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="LastName">Nom</label>
+            <input asp-for="LastName" class="form-control" id="LastName" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="Email">Adresse e-mail</label>
+            <input asp-for="Email" class="form-control" id="Email" type="email" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="Phone">Téléphone</label>
+            <input asp-for="Phone" class="form-control" id="Phone" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="Password">Mot de passe</label>
+            <input asp-for="Password" class="form-control" id="Password" type="password" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="ConfirmPassword">Confirmer le mot de passe</label>
+            <input asp-for="ConfirmPassword" class="form-control" id="ConfirmPassword" type="password" />
+        </div>
+        <button type="submit" class="btn btn-hf-gold">Créer un compte</button>
+        <a asp-action="Login" class="btn btn-link">Se connecter</a>
+    </form>
+</section>
+
