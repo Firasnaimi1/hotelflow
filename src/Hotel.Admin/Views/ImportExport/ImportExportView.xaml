@@ -1,5 +1,54 @@
-<UserControl x:Class="Hotel.Admin.Views.ImportExport.ImportExportView"
+﻿<UserControl x:Class="Hotel.Admin.Views.ImportExport.ImportExportView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid />
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:core="clr-namespace:Hotel.Core.Enums;assembly=Hotel.Core">
+    <Grid Background="{StaticResource BrushBackground}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Import / Export" Style="{StaticResource PageTitle}" />
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,16">
+            <ComboBox x:Name="DatasetComboBox" Width="180" Style="{StaticResource ComboBoxDefault}"
+                      SelectedValue="{Binding SelectedDataset, Mode=TwoWay}" SelectedValuePath="Tag">
+                <ComboBoxItem Content="Clients" Tag="{x:Static core:ExportDataset.Customers}" />
+                <ComboBoxItem Content="Chambres" Tag="{x:Static core:ExportDataset.Rooms}" />
+                <ComboBoxItem Content="Réservations" Tag="{x:Static core:ExportDataset.Reservations}" />
+                <ComboBoxItem Content="Paiements" Tag="{x:Static core:ExportDataset.Payments}" />
+                <ComboBoxItem Content="Utilisateurs" Tag="{x:Static core:ExportDataset.Users}" />
+            </ComboBox>
+            <ComboBox x:Name="FormatComboBox" Width="120" Margin="8,0,0,0" Style="{StaticResource ComboBoxDefault}"
+                      SelectedValue="{Binding SelectedFormat, Mode=TwoWay}" SelectedValuePath="Tag">
+                <ComboBoxItem Content="Excel" Tag="{x:Static core:ExportFormat.Excel}" />
+                <ComboBoxItem Content="CSV" Tag="{x:Static core:ExportFormat.Csv}" />
+            </ComboBox>
+            <TextBox x:Name="FilePathTextBox" Width="320" Margin="8,0,0,0" Style="{StaticResource TextBoxDefault}"
+                     Text="{Binding FilePath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <Button x:Name="BrowseButton" Content="Parcourir..." Margin="8,0,0,0" Style="{StaticResource ButtonSecondary}" />
+            <Button x:Name="ExportButton" Content="Exporter" Margin="8,0,0,0" Style="{StaticResource ButtonPrimary}"
+                    Command="{Binding ExportCommand}" />
+            <Button x:Name="ImportButton" Content="Importer" Margin="8,0,0,0" Style="{StaticResource ButtonSecondary}"
+                    Command="{Binding ImportCommand}" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="2" Text="Rapport d'import" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+
+        <DataGrid x:Name="ReportDataGrid" Grid.Row="3" Style="{StaticResource DataGridDefault}"
+                  ItemsSource="{Binding Report.Errors}" AutoGenerateColumns="False" IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Ligne" Binding="{Binding RowNumber}" Width="80" />
+                <DataGridTextColumn Header="Colonne" Binding="{Binding Column}" Width="120" />
+                <DataGridTextColumn Header="Message" Binding="{Binding Message}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock x:Name="ErrorTextBlock" Grid.Row="4" Margin="0,8,0,0"
+                   Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+    </Grid>
 </UserControl>
