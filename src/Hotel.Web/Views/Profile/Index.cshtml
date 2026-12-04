@@ -1,0 +1,26 @@
+﻿@using Hotel.Web.ViewModels.Profile
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Mon profil";
+}
+
+<section class="hf-page-header">
+    <span class="hf-eyebrow">Espace client</span>
+    <h1>Mon profil</h1>
+</section>
+
+<section class="hf-card p-4">
+    <dl class="row mb-0">
+        <dt class="col-sm-4">Prénom</dt>
+        <dd class="col-sm-8">@Model.FirstName</dd>
+        <dt class="col-sm-4">Nom</dt>
+        <dd class="col-sm-8">@Model.LastName</dd>
+        <dt class="col-sm-4">Adresse e-mail</dt>
+        <dd class="col-sm-8">@Model.Email</dd>
+        <dt class="col-sm-4">Téléphone</dt>
+        <dd class="col-sm-8">@Model.Phone</dd>
+    </dl>
+    <div class="mt-4">
+        <a asp-action="Edit" class="btn btn-hf-gold">Modifier</a>
+    </div>
+</section>
