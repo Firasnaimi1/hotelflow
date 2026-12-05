@@ -1,6 +1,8 @@
+using Hotel.Core.Abstractions;
 using Hotel.Core.Models.Email;
 using Hotel.Core.Models.Settings;
 using Hotel.Data;
+using Hotel.Services.Accounts;
 using Hotel.Services.DependencyInjection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +28,7 @@ try
     builder.Services.Configure<HotelOptions>(builder.Configuration.GetSection("Hotel"));
     builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));
     builder.Services.AddHotelServices();
+    builder.Services.AddScoped<ICustomerAccountService, CustomerAccountService>();
     builder.Services.AddScoped<DatabaseInitializer>();
     builder.Services.AddControllersWithViews();
 
