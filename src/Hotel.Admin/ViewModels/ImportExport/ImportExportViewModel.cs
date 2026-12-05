@@ -92,10 +92,49 @@ public sealed class ImportExportViewModel : ViewModelBase
         }
     }
 
-    private Task ImportAsync()
+    private async Task ImportAsync()
     {
+        IsBusy = true;
         ErrorMessage = string.Empty;
-        return Task.CompletedTask;
+        try
+        {
+            if (string.IsNullOrWhiteSpace(FilePath))
+            {
+                ErrorMessage = "Veuillez sélectionner un fichier.";
+                return;
+            }
+
+            if (!File.Exists(FilePath))
+            {
+                ErrorMessage = "Fichier introuvable.";
+                return;
+            }
+
+            if (SelectedDataset is not (ExportDataset.Customers or ExportDataset.Rooms))
+            {
+                ErrorMessage = "Ce jeu de données ne peut pas être importé.";
+                return;
+            }
+
+            ImportDataset dataset = SelectedDataset == ExportDataset.Customers
+                ? ImportDataset.Customers
+                : ImportDataset.Rooms;
+
+            await using FileStream stream = File.OpenRead(FilePath);
+            Report = await _importExportService.ImportAsync(dataset, SelectedFormat, stream);
+            if (Report.Errors.Count > 0)
+            {
+                ErrorMessage = "L'import s'est terminé avec des erreurs.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     private void Cancel()

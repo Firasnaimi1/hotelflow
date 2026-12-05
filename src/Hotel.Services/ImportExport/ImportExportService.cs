@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Text;
+using CsvHelper;
+using CsvHelper.Configuration;
 using Hotel.Core.Abstractions;
 using Hotel.Core.Entities;
 using Hotel.Core.Enums;
@@ -36,10 +38,320 @@ public class ImportExportService : IImportExportService
         };
     }
 
-    public Task<ImportResult> ImportAsync(ImportDataset dataset, ExportFormat format, Stream content, CancellationToken ct = default)
+    public async Task<ImportResult> ImportAsync(ImportDataset dataset, ExportFormat format, Stream stream, CancellationToken ct = default)
     {
-        return Task.FromResult(new ImportResult());
+        ArgumentNullException.ThrowIfNull(stream);
+
+        if (!Enum.IsDefined(typeof(ImportDataset), dataset))
+        {
+            throw new ArgumentException("Unknown import dataset.", nameof(dataset));
+        }
+
+        if (format is not (ExportFormat.Csv or ExportFormat.Excel))
+        {
+            throw new ArgumentException("Unknown export format.", nameof(format));
+        }
+
+        ct.ThrowIfCancellationRequested();
+
+        if (stream.CanSeek && stream.Length == 0)
+        {
+            return new ImportResult();
+        }
+
+        List<ImportRow> rows = format switch
+        {
+            ExportFormat.Csv => ReadCsvRows(stream),
+            ExportFormat.Excel => ReadExcelRows(stream),
+            _ => throw new ArgumentException("Unknown export format.", nameof(format))
+        };
+
+        return dataset switch
+        {
+            ImportDataset.Customers => await ImportCustomersAsync(rows, ct),
+            ImportDataset.Rooms => await ImportRoomsAsync(rows, ct),
+            _ => throw new ArgumentException("Unknown import dataset.", nameof(dataset))
+        };
     }
+
+    private static List<ImportRow> ReadCsvRows(Stream stream)
+    {
+        using StreamReader reader = new(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), detectEncodingFromByteOrderMarks: true, leaveOpen: true);
+        using CsvReader csv = new(reader, new CsvConfiguration(CultureInfo.InvariantCulture)
+        {
+            DetectColumnCountChanges = false,
+            MissingFieldFound = null,
+            BadDataFound = null
+        });
+
+        List<ImportRow> rows = new();
+        if (!csv.Read())
+        {
+            return rows;
+        }
+
+        csv.ReadHeader();
+        string[] headers = csv.HeaderRecord ?? [];
+        while (csv.Read())
+        {
+            string[] record = csv.Parser.Record ?? [];
+            string[] values = new string[headers.Length];
+            for (int index = 0; index < headers.Length; index++)
+            {
+                values[index] = index < record.Length ? record[index] : string.Empty;
+            }
+
+            AddRow(rows, csv.Parser.Row, headers, values);
+        }
+
+        return rows;
+    }
+
+    private static List<ImportRow> ReadExcelRows(Stream stream)
+    {
+        using ClosedXML.Excel.XLWorkbook workbook = new(stream);
+        ClosedXML.Excel.IXLWorksheet? worksheet = workbook.Worksheets.FirstOrDefault();
+        List<ImportRow> rows = new();
+        if (worksheet is null)
+        {
+            return rows;
+        }
+
+        ClosedXML.Excel.IXLRange? usedRange = worksheet.RangeUsed();
+        if (usedRange is null)
+        {
+            return rows;
+        }
+
+        int firstRow = usedRange.FirstRow().RowNumber();
+        int lastRow = usedRange.LastRow().RowNumber();
+        int firstColumn = usedRange.FirstColumn().ColumnNumber();
+        int lastColumn = usedRange.LastColumn().ColumnNumber();
+
+        string[] headers = new string[lastColumn - firstColumn + 1];
+        for (int column = firstColumn; column <= lastColumn; column++)
+        {
+            headers[column - firstColumn] = worksheet.Cell(firstRow, column).GetFormattedString().Trim();
+        }
+
+        for (int row = firstRow + 1; row <= lastRow; row++)
+        {
+            string[] values = new string[headers.Length];
+            for (int column = firstColumn; column <= lastColumn; column++)
+            {
+                values[column - firstColumn] = worksheet.Cell(row, column).GetFormattedString().Trim();
+            }
+
+            AddRow(rows, row, headers, values);
+        }
+
+        return rows;
+    }
+
+    private static void AddRow(List<ImportRow> rows, int rowNumber, string[] headers, string[] values)
+    {
+        Dictionary<string, string> fields = new(StringComparer.OrdinalIgnoreCase);
+        for (int index = 0; index < headers.Length; index++)
+        {
+            string header = headers[index].Trim();
+            if (header.Length > 0)
+            {
+                fields[header] = index < values.Length ? values[index].Trim() : string.Empty;
+            }
+        }
+
+        if (fields.Values.All(string.IsNullOrWhiteSpace))
+        {
+            return;
+        }
+
+        rows.Add(new ImportRow(rowNumber, fields));
+    }
+
+    private async Task<ImportResult> ImportCustomersAsync(List<ImportRow> rows, CancellationToken ct)
+    {
+        HashSet<string> existingEmails = (await _db.Customers.AsNoTracking().Select(customer => customer.Email).ToListAsync(ct))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        List<ImportError> errors = new();
+        List<Customer> customers = new();
+
+        foreach (ImportRow row in rows)
+        {
+            ct.ThrowIfCancellationRequested();
+            string firstName = GetField(row, "FirstName");
+            string lastName = GetField(row, "LastName");
+            string email = GetField(row, "Email");
+            string phone = GetField(row, "Phone");
+            string identityUserId = GetField(row, "IdentityUserId");
+            string createdAtText = GetField(row, "CreatedAt");
+
+            if (string.IsNullOrWhiteSpace(firstName))
+            {
+                errors.Add(CreateError(row, "FirstName", "FirstName is required."));
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(lastName))
+            {
+                errors.Add(CreateError(row, "LastName", "LastName is required."));
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                errors.Add(CreateError(row, "Email", "Email is required."));
+                continue;
+            }
+
+            if (!email.Contains('@'))
+            {
+                errors.Add(CreateError(row, "Email", "Email is invalid."));
+                continue;
+            }
+
+            if (existingEmails.Contains(email))
+            {
+                errors.Add(CreateError(row, "Email", "Email already exists."));
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(phone))
+            {
+                errors.Add(CreateError(row, "Phone", "Phone is required."));
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(identityUserId))
+            {
+                errors.Add(CreateError(row, "IdentityUserId", "IdentityUserId is required."));
+                continue;
+            }
+
+            if (!DateTime.TryParse(createdAtText, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out DateTime createdAt))
+            {
+                errors.Add(CreateError(row, "CreatedAt", "CreatedAt is invalid."));
+                continue;
+            }
+
+            customers.Add(new Customer
+            {
+                FirstName = firstName,
+                LastName = lastName,
+                Email = email,
+                Phone = phone,
+                Address = GetField(row, "Address"),
+                IdentityUserId = identityUserId,
+                CreatedAt = createdAt
+            });
+            existingEmails.Add(email);
+        }
+
+        if (customers.Count > 0)
+        {
+            _db.Customers.AddRange(customers);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        return new ImportResult
+        {
+            TotalRows = rows.Count,
+            ImportedRows = customers.Count,
+            Errors = errors
+        };
+    }
+
+    private async Task<ImportResult> ImportRoomsAsync(List<ImportRow> rows, CancellationToken ct)
+    {
+        HashSet<string> existingNumbers = (await _db.Rooms.AsNoTracking().Select(room => room.Number).ToListAsync(ct))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        HashSet<int> roomTypeIds = (await _db.RoomTypes.AsNoTracking().Select(roomType => roomType.Id).ToListAsync(ct)).ToHashSet();
+        List<ImportError> errors = new();
+        List<Room> rooms = new();
+
+        foreach (ImportRow row in rows)
+        {
+            ct.ThrowIfCancellationRequested();
+            string number = GetField(row, "Number");
+            string floorText = GetField(row, "Floor");
+            string roomTypeIdText = GetField(row, "RoomTypeId");
+            string statusText = GetField(row, "Status");
+
+            if (string.IsNullOrWhiteSpace(number))
+            {
+                errors.Add(CreateError(row, "Number", "Number is required."));
+                continue;
+            }
+
+            if (existingNumbers.Contains(number))
+            {
+                errors.Add(CreateError(row, "Number", "Number already exists."));
+                continue;
+            }
+
+            if (!int.TryParse(floorText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int floor))
+            {
+                errors.Add(CreateError(row, "Floor", "Floor is invalid."));
+                continue;
+            }
+
+            if (!int.TryParse(roomTypeIdText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int roomTypeId))
+            {
+                errors.Add(CreateError(row, "RoomTypeId", "RoomTypeId is invalid."));
+                continue;
+            }
+
+            if (!roomTypeIds.Contains(roomTypeId))
+            {
+                errors.Add(CreateError(row, "RoomTypeId", "RoomTypeId does not exist."));
+                continue;
+            }
+
+            if (!Enum.TryParse(statusText, ignoreCase: true, out RoomStatus status))
+            {
+                errors.Add(CreateError(row, "Status", "Status is invalid."));
+                continue;
+            }
+
+            rooms.Add(new Room
+            {
+                Number = number,
+                Floor = floor,
+                RoomTypeId = roomTypeId,
+                Status = status
+            });
+            existingNumbers.Add(number);
+        }
+
+        if (rooms.Count > 0)
+        {
+            _db.Rooms.AddRange(rooms);
+            await _db.SaveChangesAsync(ct);
+        }
+
+        return new ImportResult
+        {
+            TotalRows = rows.Count,
+            ImportedRows = rooms.Count,
+            Errors = errors
+        };
+    }
+
+    private static string GetField(ImportRow row, string column)
+    {
+        return row.Fields.TryGetValue(column, out string? value) ? value.Trim() : string.Empty;
+    }
+
+    private static ImportError CreateError(ImportRow row, string column, string message)
+    {
+        return new ImportError
+        {
+            RowNumber = row.RowNumber,
+            Column = column,
+            Message = message
+        };
+    }
+
+    private sealed record ImportRow(int RowNumber, Dictionary<string, string> Fields);
 
     private async Task<byte[]> ExportUsersAsync(ExportFormat format, CancellationToken ct)
     {
