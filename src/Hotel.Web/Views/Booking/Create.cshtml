@@ -1,0 +1,68 @@
+@model Hotel.Web.ViewModels.Booking.BookingFormViewModel
+@{
+    ViewData["Title"] = "Réserver";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="mb-4">Réserver</h1>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger">@Model.ErrorMessage</div>
+            }
+            else if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">Dates invalides.</div>
+            }
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <input asp-for="RoomId" type="hidden" />
+                        <input asp-for="CheckIn" type="hidden" />
+                        <input asp-for="CheckOut" type="hidden" />
+                        <input asp-for="RoomNumber" type="hidden" />
+                        <input asp-for="PricePerNight" type="hidden" />
+                        <input asp-for="TotalNights" type="hidden" />
+                        <input asp-for="TotalAmount" type="hidden" />
+
+                        <div class="mb-3">
+                            <label class="form-label">Chambre</label>
+                            <input class="form-control" value="@Model.RoomNumber" readonly />
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Arrivée</label>
+                                <input class="form-control" value="@Model.CheckIn.ToString("yyyy-MM-dd")" readonly />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Départ</label>
+                                <input class="form-control" value="@Model.CheckOut.ToString("yyyy-MM-dd")" readonly />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nombre de nuits</label>
+                                <input class="form-control" value="@Model.TotalNights" readonly />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Montant total</label>
+                                <input class="form-control" value="@Model.TotalAmount.ToString("N2", CultureInfo.GetCultureInfo("fr-FR"))" readonly />
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Confirmer la réservation</button>
+                            <a class="btn btn-outline-secondary" asp-controller="Rooms" asp-action="Details" asp-route-id="@Model.RoomId" asp-route-checkIn="@Model.CheckIn.ToString("yyyy-MM-dd")" asp-route-checkOut="@Model.CheckOut.ToString("yyyy-MM-dd")">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
