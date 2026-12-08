@@ -1,6 +1,69 @@
-<Window x:Class="Hotel.Admin.Views.Reservations.ReservationEditDialog"
+﻿<Window x:Class="Hotel.Admin.Views.Reservations.ReservationEditDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Réservation">
-    <Grid />
+        Title="Réservation" Width="480" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Background="{StaticResource BrushBackground}">
+    <Window.Resources>
+        <SolidColorBrush x:Key="BrushPrimaryTitle" Color="{StaticResource ColorPrimary}" />
+    </Window.Resources>
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal">
+            <Border Width="4" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"
+                    Background="{StaticResource BrushPrimary}" />
+            <TextBlock Text="Réservation" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" Text="Identifiant client *" Style="{StaticResource FormLabel}"
+                   Foreground="{StaticResource BrushPrimaryTitle}" />
+        <TextBox x:Name="CustomerIdTextBox" Grid.Row="2" Style="{StaticResource TextBoxDefault}"
+                 Text="{Binding CustomerId, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="3" Text="Identifiant chambre *" Style="{StaticResource FormLabel}" />
+        <TextBox x:Name="RoomIdTextBox" Grid.Row="4" Style="{StaticResource TextBoxDefault}"
+                 Text="{Binding RoomId, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="5" Text="Arrivée *" Style="{StaticResource FormLabel}" />
+        <DatePicker x:Name="CheckInDatePicker" Grid.Row="6" Style="{StaticResource DatePickerDefault}"
+                    SelectedDate="{Binding CheckIn, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="7" Text="Départ *" Style="{StaticResource FormLabel}" />
+        <DatePicker x:Name="CheckOutDatePicker" Grid.Row="8" Style="{StaticResource DatePickerDefault}"
+                    SelectedDate="{Binding CheckOut, UpdateSourceTrigger=PropertyChanged}" />
+
+        <StackPanel Grid.Row="9" Orientation="Horizontal" Margin="0,12,0,0">
+            <TextBlock Text="Montant total : " Foreground="{StaticResource BrushTextMuted}" />
+            <TextBlock x:Name="TotalAmountTextBlock" Text="{Binding TotalAmount}" Foreground="{StaticResource BrushText}" />
+            <TextBlock Text="   Statut : " Margin="16,0,0,0" Foreground="{StaticResource BrushTextMuted}" />
+            <TextBlock x:Name="StatusTextBlock" Text="{Binding Status}" Foreground="{StaticResource BrushText}" />
+        </StackPanel>
+
+        <TextBlock x:Name="ErrorTextBlock" Grid.Row="10" Margin="0,8,0,0" Text="{Binding ErrorMessage}"
+                   Style="{StaticResource ErrorText}" />
+
+        <StackPanel Grid.Row="12" Margin="0,24,0,0" HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom" Orientation="Horizontal">
+            <Button x:Name="SaveButton" Content="Enregistrer" Style="{StaticResource ButtonPrimary}"
+                    Command="{Binding SaveCommand}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}}" />
+            <Button x:Name="CancelButton" Content="Annuler" Style="{StaticResource ButtonSecondary}"
+                    Margin="8,0,0,0" Command="{Binding CancelCommand}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}}" />
+        </StackPanel>
+    </Grid>
 </Window>
