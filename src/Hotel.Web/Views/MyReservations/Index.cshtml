@@ -1,0 +1,123 @@
+﻿@model Hotel.Web.ViewModels.Reservations.MyReservationsViewModel
+@using Hotel.Core.Enums
+@{
+    ViewData["Title"] = "Mes réservations";
+    string searchValue = Model.SearchText ?? string.Empty;
+    string sortByValue = Model.SortBy ?? string.Empty;
+    string statusValue = Model.Status?.ToString() ?? string.Empty;
+    int previousPage = Model.Page > 1 ? Model.Page - 1 : 1;
+    int nextPage = Model.Page < Model.TotalPages ? Model.Page + 1 : (Model.TotalPages == 0 ? 1 : Model.TotalPages);
+}
+
+<section class="hf-page-hero">
+    <span class="hf-eyebrow">Espace client</span>
+    <h1 class="hf-display hf-display-sm">Mes réservations</h1>
+    <p>Retrouvez vos séjours et téléchargez vos bons de réservation.</p>
+</section>
+
+<section class="hf-booking-card">
+    <div class="hf-booking-card-head">
+        <span class="hf-eyebrow">Recherche</span>
+        <h2 class="hf-booking-title">Filtrer mes réservations</h2>
+    </div>
+    <form asp-controller="MyReservations" asp-action="Index" method="get" class="hf-booking-form">
+        <div>
+            <label class="hf-field-label" for="search">Rechercher</label>
+            <input class="form-control" type="text" id="search" name="search" value="@searchValue" placeholder="Référence" />
+        </div>
+        <div>
+            <label class="hf-field-label" for="status">Statut</label>
+            <select class="form-select" id="status" name="status">
+                <option value="">Tous</option>
+                <option value="Pending" selected="@(statusValue == "Pending")">En attente</option>
+                <option value="Confirmed" selected="@(statusValue == "Confirmed")">Confirmée</option>
+                <option value="Cancelled" selected="@(statusValue == "Cancelled")">Annulée</option>
+                <option value="Completed" selected="@(statusValue == "Completed")">Terminée</option>
+            </select>
+        </div>
+        <div>
+            <label class="hf-field-label" for="sortBy">Trier par</label>
+            <select class="form-select" id="sortBy" name="sortBy">
+                <option value="">Date de création</option>
+                <option value="Reference" selected="@(sortByValue == "Reference")">Référence</option>
+                <option value="CheckIn" selected="@(sortByValue == "CheckIn")">Arrivée</option>
+                <option value="TotalAmount" selected="@(sortByValue == "TotalAmount")">Montant total</option>
+            </select>
+        </div>
+        <div>
+            <label class="hf-field-label" for="desc">Ordre</label>
+            <select class="form-select" id="desc" name="desc">
+                <option value="false" selected="@(!Model.Desc)">Croissant</option>
+                <option value="true" selected="@(Model.Desc)">Décroissant</option>
+            </select>
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit">Rechercher</button>
+    </form>
+</section>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="hf-empty">
+        <span class="hf-empty-icon"><i class="bi bi-calendar-x"></i></span>
+        <h2 class="hf-section-title">Aucune réservation.</h2>
+        <p class="hf-muted">Vos réservations apparaîtront ici.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Arrivée</th>
+                    <th>Départ</th>
+                    <th>Montant total</th>
+                    <th>Statut</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (Hotel.Web.ViewModels.Reservations.ReservationRowViewModel reservation in Model.Items)
+                {
+                    <tr>
+                        <td>@reservation.Reference</td>
+                        <td>@reservation.CheckIn.ToString("dd/MM/yyyy")</td>
+                        <td>@reservation.CheckOut.ToString("dd/MM/yyyy")</td>
+                        <td>@reservation.TotalAmount.ToString("N2", CultureInfo.GetCultureInfo("fr-FR"))</td>
+                        <td>@reservation.Status</td>
+                        <td>
+                            @if (reservation.CanDownloadVoucher)
+                            {
+                                <a class="btn btn-outline-secondary btn-sm" href="/Voucher/Download/@reservation.Reference">Télécharger le bon</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-3">
+        <span class="hf-muted">@Model.TotalCount réservation(s)</span>
+        <div class="d-flex gap-2 align-items-center">
+            <a class="btn btn-outline-secondary @(Model.Page <= 1 ? "disabled" : string.Empty)"
+               asp-controller="MyReservations"
+               asp-action="Index"
+               asp-route-search="@Model.SearchText"
+               asp-route-status="@Model.Status"
+               asp-route-sortBy="@Model.SortBy"
+               asp-route-desc="@Model.Desc"
+               asp-route-page="@previousPage">Précédent</a>
+            <span>Page @(Model.TotalPages == 0 ? 0 : Model.Page) sur @Model.TotalPages</span>
+            <a class="btn btn-outline-secondary @(Model.Page >= Model.TotalPages || Model.TotalPages == 0 ? "disabled" : string.Empty)"
+               asp-controller="MyReservations"
+               asp-action="Index"
+               asp-route-search="@Model.SearchText"
+               asp-route-status="@Model.Status"
+               asp-route-sortBy="@Model.SortBy"
+               asp-route-desc="@Model.Desc"
+               asp-route-page="@nextPage">Suivant</a>
+        </div>
+    </div>
+}
