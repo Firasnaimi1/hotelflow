@@ -2,6 +2,8 @@ using System.Security.Claims;
 using Hotel.Core.Abstractions;
 using Hotel.Core.Entities;
 using Hotel.Core.Exceptions;
+using Hotel.Core.Models.Accounts;
+using Hotel.Core.Models.Email;
 using Hotel.Web.ViewModels.Booking;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -141,8 +143,61 @@ public sealed class BookingController : Controller
     }
 
     [HttpGet("/Booking/Confirmation/{reference}")]
-    public Task<IActionResult> Confirmation(string reference)
+    public async Task<IActionResult> Confirmation(string reference)
     {
-        return Task.FromResult<IActionResult>(NotFound());
+        CancellationToken ct = HttpContext.RequestAborted;
+        Reservation? reservation = await _reservationService.GetByReferenceAsync(reference, ct);
+        if (reservation is null)
+        {
+            return NotFound();
+        }
+
+        string? identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(identityUserId))
+        {
+            return Challenge();
+        }
+
+        int? customerId = await _customerAccountService.GetCustomerIdAsync(identityUserId, ct);
+        if (customerId is null || reservation.CustomerId != customerId.Value)
+        {
+            return Forbid();
+        }
+
+        await SendConfirmationEmailAsync(reservation, ct);
+
+        CustomerProfile? profile = await _customerAccountService.GetProfileAsync(identityUserId, ct);
+        Room? room = await _roomService.GetByIdAsync(reservation.RoomId, ct);
+
+        BookingConfirmationViewModel model = new()
+        {
+            Reference = reservation.Reference,
+            CustomerEmail = profile?.Email ?? string.Empty,
+            CheckIn = reservation.CheckIn,
+            CheckOut = reservation.CheckOut,
+            RoomNumber = room?.Number ?? string.Empty,
+            TotalAmount = reservation.TotalAmount,
+            VoucherDownloadUrl = "/Voucher/Download/" + reservation.Reference,
+            ErrorMessage = string.Empty
+        };
+
+        return View(model);
+    }
+
+    private async Task SendConfirmationEmailAsync(Reservation reservation, CancellationToken ct = default)
+    {
+        string? identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        CustomerProfile? profile = null;
+        if (!string.IsNullOrWhiteSpace(identityUserId))
+        {
+            profile = await _customerAccountService.GetProfileAsync(identityUserId, ct);
+        }
+
+        string customerEmail = profile?.Email ?? string.Empty;
+        byte[] pdf = await _pdfService.GenerateReservationVoucherAsync(reservation.Id, ct);
+        EmailAttachment attachment = new(reservation.Reference + ".pdf", pdf, "application/pdf");
+        string subject = "Confirmation de votre réservation " + reservation.Reference;
+        string body = "Votre réservation " + reservation.Reference + " a bien été confirmée.";
+        await _emailService.SendAsync(customerEmail, subject, body, attachment, ct);
     }
 }
