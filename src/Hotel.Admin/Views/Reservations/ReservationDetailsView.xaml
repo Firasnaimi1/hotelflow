@@ -1,5 +1,156 @@
 <UserControl x:Class="Hotel.Admin.Views.Reservations.ReservationDetailsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid />
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:Hotel.Admin.Converters">
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+        <converters:DateOnlyConverter x:Key="DateOnlyConverter" />
+        <converters:MoneyConverter x:Key="MoneyConverter" />
+        <converters:EnumToFrenchConverter x:Key="EnumToFrench" />
+        <SolidColorBrush x:Key="BrushPrimaryTitle" Color="{StaticResource ColorPrimary}" />
+    </UserControl.Resources>
+    <Grid Background="{StaticResource BrushBackground}" Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal">
+            <Border Width="4" Height="24" Margin="0,0,12,0" VerticalAlignment="Center"
+                    Background="{StaticResource BrushPrimary}" />
+            <TextBlock Text="Détails de la réservation" Style="{StaticResource PageTitle}" Margin="0,0,0,24" />
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource CardPanel}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,16,8">
+                    <TextBlock Text="Référence" Foreground="{StaticResource BrushTextMuted}" />
+                    <TextBlock x:Name="ReferenceTextBlock" Text="{Binding Reference}" FontWeight="SemiBold"
+                               Foreground="{StaticResource BrushText}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,8">
+                    <TextBlock Text="Client" Foreground="{StaticResource BrushTextMuted}" />
+                    <TextBlock x:Name="CustomerTextBlock" Foreground="{StaticResource BrushText}">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0} {1} ({2})">
+                                <Binding Path="Reservation.Customer.FirstName" />
+                                <Binding Path="Reservation.Customer.LastName" />
+                                <Binding Path="Reservation.Customer.Email" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,16,8">
+                    <TextBlock Text="Chambre" Foreground="{StaticResource BrushTextMuted}" />
+                    <TextBlock x:Name="RoomTextBlock" Foreground="{StaticResource BrushText}">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="Chambre {0} - {1}">
+                                <Binding Path="Reservation.Room.Number" />
+                                <Binding Path="Reservation.Room.RoomType.Name" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,8">
+                    <TextBlock Text="Séjour" Foreground="{StaticResource BrushTextMuted}" />
+                    <TextBlock x:Name="DatesTextBlock" Foreground="{StaticResource BrushText}">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="Du {0} au {1}">
+                                <Binding Path="Reservation.CheckIn" Converter="{StaticResource DateOnlyConverter}" />
+                                <Binding Path="Reservation.CheckOut" Converter="{StaticResource DateOnlyConverter}" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,16,8">
+                    <TextBlock Text="Montant total" Foreground="{StaticResource BrushTextMuted}" />
+                    <TextBlock x:Name="TotalAmountTextBlock"
+                               Text="{Binding Reservation.TotalAmount, Converter={StaticResource MoneyConverter}}"
+                               Foreground="{StaticResource BrushText}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,8">
+                    <TextBlock Text="Statut" Foreground="{StaticResource BrushTextMuted}" />
+                    <TextBlock Text="{Binding Reservation.Status, Converter={StaticResource EnumToFrench}}"
+                               Foreground="{StaticResource BrushText}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,16,0">
+                    <TextBlock Text="Total payé" Foreground="{StaticResource BrushTextMuted}" />
+                    <TextBlock x:Name="TotalPaidTextBlock"
+                               Text="{Binding TotalPaid, Converter={StaticResource MoneyConverter}}"
+                               Foreground="{StaticResource BrushText}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,0,0,0">
+                    <TextBlock Text="Reste à payer" Foreground="{StaticResource BrushTextMuted}" />
+                    <TextBlock x:Name="RemainingTextBlock"
+                               Text="{Binding Remaining, Converter={StaticResource MoneyConverter}}"
+                               Foreground="{StaticResource BrushText}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Text="Paiements" Style="{StaticResource SectionTitle}" />
+            <DataGrid x:Name="PaymentsDataGrid" Grid.Row="1" ItemsSource="{Binding Payments}"
+                      SelectedItem="{Binding SelectedItem, Mode=TwoWay}" Style="{StaticResource DataGridDefault}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Date" Width="160"
+                                        Binding="{Binding PaidAt, StringFormat={}{0:dd/MM/yyyy HH:mm}}" />
+                    <DataGridTextColumn Header="Montant" Width="140"
+                                        Binding="{Binding Amount, Converter={StaticResource MoneyConverter}}" />
+                    <DataGridTextColumn Header="Méthode" Width="140"
+                                        Binding="{Binding Method, Converter={StaticResource EnumToFrench}}" />
+                    <DataGridTextColumn Header="Référence" Width="*" Binding="{Binding Reference}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
+        <TextBlock x:Name="ErrorTextBlock" Grid.Row="3" Margin="0,8,0,0"
+                   Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="DownloadVoucherButton" Content="Télécharger le bon" Style="{StaticResource ButtonSecondary}"
+                    Command="{Binding DownloadVoucherCommand}" />
+            <Button x:Name="SendConfirmationButton" Content="Envoyer la confirmation" Style="{StaticResource ButtonSecondary}"
+                    Margin="8,0,0,0" Command="{Binding SendConfirmationCommand}" />
+            <Button x:Name="RefreshButton" Content="Actualiser" Style="{StaticResource ButtonSecondary}"
+                    Margin="8,0,0,0" Command="{Binding RefreshCommand}" />
+            <Button x:Name="CloseButton" Content="Fermer" Style="{StaticResource ButtonPrimary}" Margin="8,0,0,0"
+                    Command="{Binding CloseCommand}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" />
+        </StackPanel>
+
+        <Grid Grid.Row="0" Grid.RowSpan="5" Panel.ZIndex="1"
+              Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+            <Border Background="{StaticResource BrushSurface}" Opacity="0.85" CornerRadius="8">
+                <TextBlock Text="Chargement..." HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="{StaticResource BrushText}" />
+            </Border>
+        </Grid>
+    </Grid>
 </UserControl>

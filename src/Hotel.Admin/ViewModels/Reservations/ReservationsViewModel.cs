@@ -314,7 +314,7 @@ public sealed class ReservationsViewModel : ViewModelBase
             return;
         }
 
-        ReservationDetailsViewModel viewModel = new ReservationDetailsViewModel();
+        ReservationDetailsViewModel viewModel = new ReservationDetailsViewModel(SelectedItem.Id);
         ReservationDetailsView view = new ReservationDetailsView { DataContext = viewModel };
         Window window = new Window
         {
