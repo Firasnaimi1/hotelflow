@@ -21,6 +21,7 @@
     <ProjectReference Include="..\..\src\Hotel.Core\Hotel.Core.csproj" />
     <ProjectReference Include="..\..\src\Hotel.Data\Hotel.Data.csproj" />
     <ProjectReference Include="..\..\src\Hotel.Services\Hotel.Services.csproj" />
+    <ProjectReference Include="..\..\src\Hotel.Web\Hotel.Web.csproj" />
   </ItemGroup>
 
 </Project>
