@@ -1,6 +1,71 @@
-<Window x:Class="Hotel.Admin.Views.Payments.PaymentEditDialog"
+﻿<Window x:Class="Hotel.Admin.Views.Payments.PaymentEditDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Paiement">
-    <Grid />
+        Title="Paiement" Width="460" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Background="{StaticResource BrushBackground}">
+    <Window.Resources>
+        <SolidColorBrush x:Key="BrushPrimaryTitle" Color="{StaticResource ColorPrimary}" />
+    </Window.Resources>
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal">
+            <Border Width="4" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"
+                    Background="{StaticResource BrushPrimary}" />
+            <TextBlock Text="Paiement" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" Text="Identifiant réservation *" Style="{StaticResource FormLabel}"
+                   Foreground="{StaticResource BrushPrimaryTitle}" />
+        <TextBox x:Name="ReservationIdTextBox" Grid.Row="2" Style="{StaticResource TextBoxDefault}"
+                 Text="{Binding ReservationId, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="3" Text="Montant *" Style="{StaticResource FormLabel}" />
+        <TextBox x:Name="AmountTextBox" Grid.Row="4" Style="{StaticResource TextBoxDefault}"
+                 Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="5" Text="Méthode *" Style="{StaticResource FormLabel}" />
+        <ComboBox x:Name="MethodComboBox" Grid.Row="6" Style="{StaticResource ComboBoxDefault}"
+                  SelectedValuePath="Tag" SelectedValue="{Binding Method, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+            <ComboBoxItem Content="Espèces" Tag="Cash" />
+            <ComboBoxItem Content="Carte" Tag="Card" />
+            <ComboBoxItem Content="Virement" Tag="Transfer" />
+            <ComboBoxItem Content="Chèque" Tag="Cheque" />
+        </ComboBox>
+
+        <TextBlock Grid.Row="7" Text="Référence / note" Style="{StaticResource FormLabel}" />
+        <TextBox x:Name="ReferenceTextBox" Grid.Row="8" Style="{StaticResource TextBoxDefault}"
+                 Text="{Binding Reference, UpdateSourceTrigger=PropertyChanged}" />
+
+        <StackPanel Grid.Row="9" Orientation="Horizontal" Margin="0,12,0,0">
+            <TextBlock Text="Reste à payer : " Foreground="{StaticResource BrushTextMuted}" />
+            <TextBlock x:Name="RemainingTextBlock" Text="{Binding Remaining}" Foreground="{StaticResource BrushText}" />
+        </StackPanel>
+
+        <TextBlock x:Name="ErrorTextBlock" Grid.Row="10" Margin="0,8,0,0" Text="{Binding ErrorMessage}"
+                   Style="{StaticResource ErrorText}" />
+
+        <StackPanel Grid.Row="11" Margin="0,24,0,0" HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom" Orientation="Horizontal">
+            <Button x:Name="SaveButton" Content="Enregistrer" Style="{StaticResource ButtonPrimary}"
+                    Command="{Binding SaveCommand}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}}" />
+            <Button x:Name="CancelButton" Content="Annuler" Style="{StaticResource ButtonSecondary}"
+                    Margin="8,0,0,0" Command="{Binding CancelCommand}"
+                    CommandParameter="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}}" />
+        </StackPanel>
+    </Grid>
 </Window>
