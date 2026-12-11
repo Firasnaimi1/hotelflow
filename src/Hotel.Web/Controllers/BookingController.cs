@@ -115,6 +115,10 @@ public sealed class BookingController : Controller
         try
         {
             Reservation reservation = await _reservationService.CreateAsync(customerId.Value, model.RoomId, model.CheckIn, model.CheckOut, ct);
+            if (TempData is not null)
+            {
+                TempData["SendConfirmationEmail"] = true;
+            }
             return RedirectToAction(nameof(Confirmation), new { reference = reservation.Reference });
         }
         catch (ReservationConflictException)
@@ -164,7 +168,10 @@ public sealed class BookingController : Controller
             return Forbid();
         }
 
-        await SendConfirmationEmailAsync(reservation, ct);
+        if (TempData.Remove("SendConfirmationEmail"))
+        {
+            await SendConfirmationEmailAsync(reservation, ct);
+        }
 
         CustomerProfile? profile = await _customerAccountService.GetProfileAsync(identityUserId, ct);
         Room? room = await _roomService.GetByIdAsync(reservation.RoomId, ct);

@@ -49,7 +49,9 @@ public partial class App : Application
                 string connection = context.Configuration.GetConnectionString("Default")
                     ?? "Server=localhost;Port=3306;Database=hotelflow;User=root;Password=CHANGE_ME;";
                 services.AddDbContext<AppDbContext>(options =>
-                    options.UseMySql(connection, new MySqlServerVersion(new Version(8, 0, 0))));
+                    options.UseMySql(connection, new MySqlServerVersion(new Version(8, 0, 0))),
+                    ServiceLifetime.Transient,
+                    ServiceLifetime.Transient);
                 services.AddIdentityCore<IdentityUser>().AddEntityFrameworkStores<AppDbContext>();
                 services.Configure<HotelOptions>(context.Configuration.GetSection("Hotel"));
                 services.Configure<SeedOptions>(context.Configuration.GetSection("Seed"));

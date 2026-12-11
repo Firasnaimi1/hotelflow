@@ -85,7 +85,7 @@ else
                         <td>@reservation.CheckIn.ToString("dd/MM/yyyy")</td>
                         <td>@reservation.CheckOut.ToString("dd/MM/yyyy")</td>
                         <td>@reservation.TotalAmount.ToString("N2", CultureInfo.GetCultureInfo("fr-FR"))</td>
-                        <td>@reservation.Status</td>
+                        <td>@(reservation.Status switch { "Pending" => "En attente", "Confirmed" => "Confirmée", "Cancelled" => "Annulée", "Completed" => "Terminée", _ => reservation.Status })</td>
                         <td>
                             @if (reservation.CanDownloadVoucher)
                             {

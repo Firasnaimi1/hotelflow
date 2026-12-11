@@ -149,15 +149,20 @@ public sealed class AvailabilityViewModel : ViewModelBase
 
     public async Task LoadAsync()
     {
+        if (IsBusy)
+        {
+            return;
+        }
+
         if (CheckIn is null || CheckOut is null)
         {
-            ErrorMessage = "Veuillez saisir les dates d'arrivée et de départ.";
+            ErrorMessage = "Veuillez saisir les dates d'arrivǸe et de dǸpart.";
             return;
         }
 
         if (CheckOut.Value.Date <= CheckIn.Value.Date)
         {
-            ErrorMessage = "La date de départ doit être postérieure à la date d'arrivée.";
+            ErrorMessage = "La date de dǸpart doit Ǧtre postǸrieure �� la date d'arrivǸe.";
             return;
         }
 
