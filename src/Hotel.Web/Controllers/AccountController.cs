@@ -12,11 +12,13 @@ public sealed class AccountController : Controller
 {
     private readonly ICustomerAccountService _customerAccountService;
     private readonly SignInManager<IdentityUser> _signInManager;
+    private readonly UserManager<IdentityUser> _userManager;
 
-    public AccountController(ICustomerAccountService customerAccountService, SignInManager<IdentityUser> signInManager)
+    public AccountController(ICustomerAccountService customerAccountService, SignInManager<IdentityUser> signInManager, UserManager<IdentityUser> userManager)
     {
         _customerAccountService = customerAccountService;
         _signInManager = signInManager;
+        _userManager = userManager;
     }
 
     [HttpGet]
@@ -66,12 +68,13 @@ public sealed class AccountController : Controller
     {
         if (!ModelState.IsValid)
         {
+            model.ErrorMessage = "Veuillez corriger les champs du formulaire.";
             return View(model);
         }
 
         if (model.Password != model.ConfirmPassword)
         {
-            model.ErrorMessage = "Identifiants invalides.";
+            model.ErrorMessage = "Les mots de passe ne correspondent pas.";
             return View(model);
         }
 
@@ -86,13 +89,22 @@ public sealed class AccountController : Controller
                 Phone = model.Phone
             };
 
-            await _customerAccountService.RegisterAsync(request);
-            TempData["SuccessMessage"] = "Compte créé avec succès.";
-            return RedirectToAction(nameof(Login));
+            RegisterResult result = await _customerAccountService.RegisterAsync(request);
+            if (result.Succeeded)
+            {
+                TempData["SuccessMessage"] = "Compte créé avec succès.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            model.ErrorMessage = result.Errors.Count > 0 ? string.Join(" ", result.Errors) : "Impossible de créer le compte.";
+            return View(model);
         }
         catch (EmailAlreadyUsedException)
         {
-            model.ErrorMessage = "Identifiants invalides.";
+            IdentityUser? existing = await _userManager.FindByEmailAsync(model.Email?.Trim() ?? string.Empty);
+            model.ErrorMessage = existing is not null
+                ? "Cette adresse e-mail est déjà utilisée."
+                : "Impossible de créer le compte. Le mot de passe doit contenir au moins 6 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.";
             return View(model);
         }
     }
